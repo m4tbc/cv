@@ -426,6 +426,7 @@
             name,
             role,
             message,
+            _gotcha: gotcha,
             source: "m4tbc.github.io/cv",
             ts: new Date().toISOString(),
           }),

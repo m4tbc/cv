@@ -4,7 +4,7 @@ profile:
   location: "France • Full Remote"
   availability: "À l'écoute d'opportunités ciblées"
   contact_mode: "anonymous_form"
-  contact_endpoint: ""
+  contact_endpoint: "https://cv-contact-worker.mathiasblondeaucoulet.workers.dev"
   github: "https://github.com/m4tbc"
   linkedin: "https://www.linkedin.com/in/mathias-bl/"
   summary: >
