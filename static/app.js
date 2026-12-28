@@ -578,4 +578,309 @@
   if (runExportBtn) {
     runExportBtn.addEventListener("click", runExportPipeline);
   }
+
+  /* ------------------------------------------------------------------------
+     9. Hero Canvas interactif : pluie de code sobre -> Pipeline Infra
+        (CODE -> CI -> IAC -> PROD) avec support prefers-reduced-motion
+     ------------------------------------------------------------------------ */
+  const heroCanvas = document.getElementById("hero-matrix-pipeline");
+  if (heroCanvas && heroCanvas.getContext) {
+    const ctx = heroCanvas.getContext("2d");
+    const reducedMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const STAGES = ["CODE", "CI", "IAC", "PROD"];
+    const GLYPHS = ["0", "1", "{}", "/>", "::", "=>", "tf", "k8s", "ci", "sh", "[]", "##", "ops", "yml"];
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let nodes = [];
+    let particles = [];
+    let targetHover = reducedMotion ? 1 : 0;
+    let hoverProgress = reducedMotion ? 1 : 0;
+    let pointerX = -1000;
+    let pointerY = -1000;
+    let rafId = null;
+    let tick = 0;
+
+    function computePipelineGeometry() {
+      const padX = 22;
+      const count = STAGES.length;
+      const gap = Math.max(16, Math.min(26, width * 0.065));
+      const boxW = Math.max(50, Math.min(68, (width - padX * 2 - gap * (count - 1)) / count));
+      const boxH = 34;
+      const totalW = boxW * count + gap * (count - 1);
+      const startX = (width - totalW) / 2;
+      const cy = height / 2;
+
+      nodes = STAGES.map((label, idx) => {
+        const x = startX + idx * (boxW + gap);
+        const y = cy - boxH / 2;
+        return { label, x, y, w: boxW, h: boxH, cx: x + boxW / 2, cy };
+      });
+    }
+
+    function buildTargetPoints() {
+      const pts = [];
+      // Points répartis autour des 4 nœuds
+      nodes.forEach((n) => {
+        const perims = [
+          [n.x + 6, n.y],
+          [n.cx, n.y],
+          [n.x + n.w - 6, n.y],
+          [n.x + n.w, n.cy],
+          [n.x + n.w - 6, n.y + n.h],
+          [n.cx, n.y + n.h],
+          [n.x + 6, n.y + n.h],
+          [n.x, n.cy],
+          [n.x + n.w * 0.25, n.y],
+          [n.x + n.w * 0.75, n.y],
+          [n.x + n.w * 0.25, n.y + n.h],
+          [n.x + n.w * 0.75, n.y + n.h],
+        ];
+        perims.forEach(([tx, ty]) => pts.push({ tx, ty, kind: "node" }));
+      });
+
+      // Points le long des 3 arêtes reliant les nœuds
+      for (let i = 0; i < nodes.length - 1; i += 1) {
+        const a = nodes[i];
+        const b = nodes[i + 1];
+        const x1 = a.x + a.w + 2;
+        const x2 = b.x - 2;
+        for (let s = 1; s <= 4; s += 1) {
+          pts.push({
+            tx: x1 + ((x2 - x1) * s) / 5,
+            ty: a.cy,
+            kind: "edge",
+          });
+        }
+      }
+      return pts;
+    }
+
+    function initParticles() {
+      const targets = buildTargetPoints();
+      const cols = Math.max(12, Math.floor(width / 20));
+      particles = targets.map((t, i) => {
+        const col = i % cols;
+        const rx = ((col + 0.5) / cols) * width + (Math.random() - 0.5) * 6;
+        const ry = Math.random() * height;
+        return {
+          x: reducedMotion ? t.tx : rx,
+          y: reducedMotion ? t.ty : ry,
+          rx,
+          ry,
+          tx: t.tx,
+          ty: t.ty,
+          kind: t.kind,
+          speed: 0.35 + Math.random() * 0.55,
+          glyph: GLYPHS[i % GLYPHS.length],
+          alpha: 0.2 + Math.random() * 0.3,
+          phase: Math.random() * Math.PI * 2,
+        };
+      });
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function renderFrame() {
+      if (width <= 0 || height <= 0) return;
+      ctx.clearRect(0, 0, width, height);
+
+      // Lueur douce suivant le curseur au survol
+      if (hoverProgress > 0.02 && pointerX >= 0 && pointerY >= 0) {
+        const glow = ctx.createRadialGradient(pointerX, pointerY, 4, pointerX, pointerY, 110);
+        glow.addColorStop(0, `rgba(56, 189, 248, ${0.11 * hoverProgress})`);
+        glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // 1. Particules / pluie de code qui convergent vers la silhouette du pipeline
+      ctx.font = '500 10px "JetBrains Mono", ui-monospace, monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      particles.forEach((p) => {
+        if (!reducedMotion) {
+          p.ry += p.speed * (1 - hoverProgress * 0.88);
+          if (p.ry > height + 10) {
+            p.ry = -10;
+            p.glyph = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+          }
+          const destX = p.rx + (p.tx - p.rx) * hoverProgress;
+          const destY = p.ry + (p.ty - p.ry) * hoverProgress;
+          p.x += (destX - p.x) * 0.14;
+          p.y += (destY - p.y) * 0.14;
+        }
+
+        if (hoverProgress < 0.72) {
+          // Mode pluie sobre (gris-bleu / cyan discret)
+          const rainAlpha = p.alpha * (1 - hoverProgress * 0.85);
+          ctx.fillStyle =
+            p.kind === "edge"
+              ? `rgba(56, 189, 248, ${rainAlpha.toFixed(3)})`
+              : `rgba(148, 163, 184, ${rainAlpha.toFixed(3)})`;
+          ctx.fillText(p.glyph, p.x, p.y);
+        }
+
+        if (hoverProgress > 0.2) {
+          // Petits points d'ancrage cyan qui forment la silhouette
+          const dotAlpha = Math.min(0.65, hoverProgress * 0.55);
+          ctx.fillStyle = `rgba(56, 189, 248, ${dotAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // 2. Schéma du pipeline (fondu progressif au survol ou statique en reduced-motion)
+      if (hoverProgress > 0.08) {
+        const a = Math.min(1, Math.max(0, (hoverProgress - 0.08) / 0.92));
+
+        // Arêtes & impulsions entre les 4 nœuds
+        for (let i = 0; i < nodes.length - 1; i += 1) {
+          const left = nodes[i];
+          const right = nodes[i + 1];
+          const x1 = left.x + left.w + 3;
+          const x2 = right.x - 3;
+          const y = left.cy;
+
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(0.32 * a).toFixed(3)})`;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(x2, y);
+          ctx.stroke();
+
+          // Pointe de flèche discrète
+          ctx.beginPath();
+          ctx.moveTo(x2 - 4, y - 3);
+          ctx.lineTo(x2, y);
+          ctx.lineTo(x2 - 4, y + 3);
+          ctx.stroke();
+
+          // Impulsion lumineuse subtile le long du flux
+          if (!reducedMotion) {
+            const phase = ((tick * 0.015) + i * 0.33) % 1;
+            const px = x1 + (x2 - x1) * phase;
+            ctx.fillStyle = `rgba(125, 211, 252, ${(0.85 * a).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(px, y, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Boîtes des 4 étapes CODE -> CI -> IAC -> PROD
+        nodes.forEach((n, idx) => {
+          drawRoundedRect(n.x, n.y, n.w, n.h, 9);
+          ctx.fillStyle = `rgba(11, 18, 28, ${(0.86 * a).toFixed(3)})`;
+          ctx.fill();
+          const isProd = idx === nodes.length - 1;
+          ctx.strokeStyle = isProd
+            ? `rgba(34, 197, 94, ${(0.48 * a).toFixed(3)})`
+            : `rgba(56, 189, 248, ${(0.42 * a).toFixed(3)})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.font = '600 10.5px "JetBrains Mono", ui-monospace, monospace';
+          ctx.fillStyle = isProd
+            ? `rgba(134, 239, 172, ${(0.95 * a).toFixed(3)})`
+            : `rgba(224, 242, 254, ${(0.95 * a).toFixed(3)})`;
+          ctx.fillText(n.label, n.cx, n.cy + 0.5);
+        });
+
+        // Légende discrète en bas du canvas
+        ctx.font = '500 9px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = `rgba(148, 163, 184, ${(0.65 * a).toFixed(3)})`;
+        ctx.fillText("pipeline: active · zero-downtime", width / 2, height - 15);
+      } else {
+        // Légende discrète au repos
+        ctx.font = '500 9px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillStyle = "rgba(148, 163, 184, 0.38)";
+        ctx.fillText("hover → assemble pipeline", width / 2, height - 15);
+      }
+    }
+
+    function loop() {
+      if (document.hidden || width <= 0) {
+        rafId = null;
+        return;
+      }
+      tick += 1;
+      hoverProgress += (targetHover - hoverProgress) * 0.09;
+      if (Math.abs(targetHover - hoverProgress) < 0.002) {
+        hoverProgress = targetHover;
+      }
+      renderFrame();
+      rafId = window.requestAnimationFrame(loop);
+    }
+
+    function startLoop() {
+      if (reducedMotion) {
+        renderFrame();
+        return;
+      }
+      if (!rafId && !document.hidden && width > 0) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    }
+
+    function resizeCanvas() {
+      const rect = heroCanvas.getBoundingClientRect();
+      width = Math.floor(rect.width);
+      height = Math.floor(rect.height);
+      if (width <= 0 || height <= 0) return;
+
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      heroCanvas.width = Math.floor(width * dpr);
+      heroCanvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      computePipelineGeometry();
+      initParticles();
+      renderFrame();
+      startLoop();
+    }
+
+    heroCanvas.addEventListener("mouseenter", () => {
+      targetHover = 1;
+      startLoop();
+    });
+
+    heroCanvas.addEventListener("pointermove", (ev) => {
+      const rect = heroCanvas.getBoundingClientRect();
+      pointerX = ev.clientX - rect.left;
+      pointerY = ev.clientY - rect.top;
+      targetHover = 1;
+      startLoop();
+    });
+
+    heroCanvas.addEventListener("mouseleave", () => {
+      if (!reducedMotion) targetHover = 0;
+      pointerX = -1000;
+      pointerY = -1000;
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) startLoop();
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+  }
 })();

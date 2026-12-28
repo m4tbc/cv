@@ -67,24 +67,35 @@
       </div>
     </div>
 
-    <!-- 1 & 2. NOM + TITRE (Hero épuré sans doublons de CTA) -->
+    <!-- 1 & 2. NOM + TITRE (2 colonnes desktop : identité à gauche, Matrix -> Pipeline à droite) -->
     <section id="overview" class="section hero-section no-print" data-section="overview">
-      <div class="hero-content">
-        <div class="hero-meta">
-          {% if cv.profile.get('availability') %}
-          <span class="status-pill status-pill--{{ cv.profile.get('availability_state', 'ok') }}">
-            <span class="status-dot" aria-hidden="true"></span>
-            {{ cv.profile.availability }}
-          </span>
-          {% endif %}
-          {% if cv.profile.get('location') %}
-          <span class="location-pill">{{ cv.profile.location }}</span>
-          {% endif %}
+      <div class="hero-layout">
+        <div class="hero-content">
+          <div class="hero-meta">
+            {% if cv.profile.get('availability') %}
+            <span class="status-pill status-pill--{{ cv.profile.get('availability_state', 'ok') }}">
+              <span class="status-dot" aria-hidden="true"></span>
+              {{ cv.profile.availability }}
+            </span>
+            {% endif %}
+            {% if cv.profile.get('location') %}
+            <span class="location-pill">{{ cv.profile.location }}</span>
+            {% endif %}
+          </div>
+
+          <div class="hero-identity">
+            <h1 class="hero-name">{{ cv.profile.name }}</h1>
+            <p class="hero-headline">{{ cv.profile.headline }}</p>
+          </div>
         </div>
 
-        <div class="hero-identity">
-          <h1 class="hero-name">{{ cv.profile.name }}</h1>
-          <p class="hero-headline">{{ cv.profile.headline }}</p>
+        <div class="hero-visual no-print" title="Survolez pour assembler le pipeline CODE → CI → IAC → PROD">
+          <canvas
+            id="hero-matrix-pipeline"
+            class="hero-canvas"
+            role="img"
+            aria-label="Animation interactive : flux de code convergeant au survol vers un pipeline CODE, CI, IAC, PROD"
+          ></canvas>
         </div>
       </div>
     </section>
