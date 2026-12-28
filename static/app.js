@@ -591,16 +591,19 @@
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const STAGES = ["CODE", "CI", "IAC", "PROD"];
-    const GLYPHS = ["0", "1", "{", "}", "|", "/", ">", ":", "_", "=", "-"];
+    const SINGLE_GLYPHS = ["0", "1", "{", "}", "[", "]", ":", ";", "/", "\\", ">", "=", "_", "-", "~", "$"];
+    const TOKEN_GLYPHS = ["k8s", "tf", "ci", "sh"];
+    const FONT_SIZES = [9, 10, 11];
     const HOVER_RAMP_SEC = 1.4;
     const LEAVE_DEBOUNCE_MS = 120;
-    const TRAIL_LEN = 5;
-    const STEP_Y = 12;
+    const TRAIL_LEN = 6;
+    const STEP_Y = 11;
 
     let width = 0;
     let height = 0;
     let dpr = 1;
     let nodes = [];
+    let pipelineBounds = null;
     let drops = [];
     let splashes = [];
     let targetHover = reducedMotion ? 1 : 0;
@@ -611,7 +614,11 @@
     let elapsed = 0;
 
     function randomGlyph() {
-      return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+      // Majorité de glyphes simples + tokens tech (k8s, tf, ci, sh) pour la matière technique sans surcharge
+      if (Math.random() < 0.14) {
+        return TOKEN_GLYPHS[Math.floor(Math.random() * TOKEN_GLYPHS.length)];
+      }
+      return SINGLE_GLYPHS[Math.floor(Math.random() * SINGLE_GLYPHS.length)];
     }
 
     function computePipelineGeometry() {
@@ -629,6 +636,16 @@
         const y = cy - boxH / 2;
         return { label, x, y, w: boxW, h: boxH, cx: x + boxW / 2, cy, roofGlow: 0 };
       });
+
+      // Rectangle englobant strict (4 blocs + connecteurs + padding de sécurité)
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      pipelineBounds = {
+        left: first.x - 12,
+        right: last.x + last.w + 12,
+        top: first.y - 8,
+        bottom: first.y + first.h + 12,
+      };
     }
 
     function makeDrop(x, initialY) {
@@ -639,9 +656,10 @@
       return {
         x,
         y: initialY,
-        baseSpeed: 22 + Math.random() * 24, // px/sec, lent et calme
-        alpha: 0.24 + Math.random() * 0.28,
-        tintCyan: Math.random() < 0.35,
+        baseSpeed: 20 + Math.random() * 24,
+        alpha: 0.18 + Math.random() * 0.34,
+        fontSize: FONT_SIZES[Math.floor(Math.random() * FONT_SIZES.length)],
+        tintCyan: Math.random() < 0.38,
         trail,
         glyphTimer: Math.random() * 0.6,
         state: "falling", // "falling" | "rooftop"
@@ -652,9 +670,10 @@
 
     function respawnDrop(drop) {
       drop.y = -Math.random() * (height * 0.55) - 10;
-      drop.baseSpeed = 22 + Math.random() * 24;
-      drop.alpha = 0.24 + Math.random() * 0.28;
-      drop.tintCyan = Math.random() < 0.35;
+      drop.baseSpeed = 20 + Math.random() * 24;
+      drop.alpha = 0.18 + Math.random() * 0.34;
+      drop.fontSize = FONT_SIZES[Math.floor(Math.random() * FONT_SIZES.length)];
+      drop.tintCyan = Math.random() < 0.38;
       drop.state = "falling";
       drop.roofNode = null;
       drop.roofLife = 0;
@@ -664,19 +683,22 @@
     }
 
     function initDrops() {
-      const colSpacing = 12;
-      const cols = Math.max(18, Math.floor((width - 12) / colSpacing));
+      const colSpacing = 9.5;
+      const cols = Math.max(24, Math.floor((width - 10) / colSpacing));
       const offsetX = (width - (cols - 1) * colSpacing) / 2;
       drops = [];
       splashes = [];
       for (let c = 0; c < cols; c += 1) {
         const x = offsetX + c * colSpacing;
         drops.push(makeDrop(x, Math.random() * (height + 40) - 20));
-        // Une 2e goutte décalée sur une colonne sur deux pour une pluie régulière et douce
         if (c % 2 === 0) {
           drops.push(makeDrop(x, Math.random() * (height + 40) - height * 0.55));
         }
       }
+    }
+
+    function isInPipelineHorizontalSpan(x) {
+      return Boolean(pipelineBounds && x >= pipelineBounds.left && x <= pipelineBounds.right);
     }
 
     function findNodeAtX(x) {
@@ -727,7 +749,7 @@
         hoverProgress = Math.max(targetHover, hoverProgress - delta);
       }
 
-      const pipelineActive = hoverProgress > 0.25;
+      const pipelineActive = hoverProgress > 0.15;
 
       // Décroissance douce de la lueur sur le toit de chaque bloc
       nodes.forEach((n) => {
@@ -750,7 +772,7 @@
             d.roofNode = null;
             d.roofLife = 0;
           } else {
-            d.roofLife += dt / 0.65;
+            d.roofLife += dt / 0.6;
             if (d.roofLife >= 1) {
               respawnDrop(d);
             }
@@ -758,26 +780,30 @@
           continue;
         }
 
-        const node = pipelineActive ? findNodeAtX(d.x) : null;
+        const inZone = pipelineActive && isInPipelineHorizontalSpan(d.x);
+        const node = inZone ? findNodeAtX(d.x) : null;
+        const stopY = node ? node.y : pipelineBounds ? pipelineBounds.top : height;
         let speed = d.baseSpeed;
 
-        // Ralentissement progressif à l'approche du toit d'un bloc
-        if (node && d.y < node.y && node.y - d.y < 18) {
-          const proximity = Math.max(0.22, (node.y - d.y) / 18);
-          speed *= 0.35 + 0.65 * proximity;
+        // Ralentissement progressif à l'approche du périmètre supérieur du pipeline
+        if (inZone && d.y < stopY && stopY - d.y < 18) {
+          const proximity = Math.max(0.2, (stopY - d.y) / 18);
+          speed *= 0.3 + 0.7 * proximity;
         }
 
         const prevY = d.y;
         d.y += speed * dt;
 
-        // Impact sur le bord supérieur du bloc : arrêt net sur le toit + petite lueur cyan
-        if (node && prevY <= node.y + 1 && d.y >= node.y - 0.5) {
-          d.y = node.y;
+        // Arrêt net avant d'entrer dans la bounding-box du pipeline (blocs + intervalles connecteurs)
+        if (inZone && prevY <= stopY + 1 && d.y >= stopY - 0.5) {
+          d.y = stopY;
           d.state = "rooftop";
           d.roofNode = node;
           d.roofLife = 0;
-          node.roofGlow = Math.min(1, node.roofGlow + 0.45);
-          spawnRoofSplash(d.x, node.y);
+          if (node) {
+            node.roofGlow = Math.min(1, node.roofGlow + 0.42);
+            spawnRoofSplash(d.x, node.y);
+          }
           continue;
         }
 
@@ -806,44 +832,51 @@
 
       // Courbe smoothstep pour le fondu du pipeline
       const ease = hoverProgress * hoverProgress * (3 - 2 * hoverProgress);
-      const pipelineActive = hoverProgress > 0.25;
+      const maskStrength = Math.min(1, Math.max(0, (hoverProgress - 0.12) / 0.33));
 
-      // 1. Pluie de code continue (toujours descendante)
+      // 1. Pluie de code continue (toujours descendante, coupée dans toute la bounding-box pipeline)
       if (!reducedMotion) {
-        ctx.font = '500 10px "JetBrains Mono", ui-monospace, monospace';
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
         for (let i = 0; i < drops.length; i += 1) {
           const d = drops[i];
           const roofFade = d.state === "rooftop" ? Math.max(0, 1 - d.roofLife) : 1;
-          const node = pipelineActive ? findNodeAtX(d.x) : null;
+          const inHorizZone = isInPipelineHorizontalSpan(d.x);
+
+          ctx.font = `500 ${d.fontSize}px "JetBrains Mono", ui-monospace, monospace`;
 
           for (let t = 0; t < TRAIL_LEN; t += 1) {
             const gy = d.y - t * STEP_Y;
             if (gy < -12 || gy > height + 12) continue;
 
-            // Ne jamais dessiner de glyphe à l'intérieur d'un bloc quand le pipeline est actif
-            let insideFactor = 1;
-            if (node && gy > node.y + 1 && gy < node.y + node.h) {
-              insideFactor = Math.max(0, 1 - ease * 1.2);
-              if (insideFactor <= 0.02) continue;
+            // Masque strict sur tout le rectangle englobant le pipeline (blocs + espaces entre blocs + sous connecteurs)
+            let zoneMask = 1;
+            if (
+              maskStrength > 0 &&
+              inHorizZone &&
+              pipelineBounds &&
+              gy > pipelineBounds.top &&
+              gy < pipelineBounds.bottom
+            ) {
+              zoneMask = 1 - maskStrength;
+              if (zoneMask <= 0.01) continue;
             }
 
             const trailDecay = 1 - t / TRAIL_LEN;
-            const alpha = d.alpha * trailDecay * trailDecay * roofFade * insideFactor;
+            const alpha = d.alpha * trailDecay * trailDecay * roofFade * zoneMask;
             if (alpha <= 0.01) continue;
 
-            if (t === 0 && (d.tintCyan || d.state === "rooftop")) {
-              ctx.fillStyle = `rgba(125, 211, 252, ${Math.min(0.68, alpha * 1.45).toFixed(3)})`;
+            if (t === 0 && (d.tintCyan || (d.state === "rooftop" && d.roofNode))) {
+              ctx.fillStyle = `rgba(125, 211, 252, ${Math.min(0.7, alpha * 1.45).toFixed(3)})`;
             } else {
               ctx.fillStyle = `rgba(148, 163, 184, ${alpha.toFixed(3)})`;
             }
             ctx.fillText(d.trail[t], d.x, gy);
           }
 
-          // Petite lueur cyan discrète au point de contact sur le toit
-          if (d.state === "rooftop" && d.roofLife < 0.85) {
+          // Petite lueur cyan discrète uniquement sur le toit des 4 blocs
+          if (d.state === "rooftop" && d.roofNode && d.roofLife < 0.85) {
             const impactAlpha = (1 - d.roofLife / 0.85) * 0.55 * ease;
             const glow = ctx.createRadialGradient(d.x, d.y, 0.5, d.x, d.y, 7);
             glow.addColorStop(0, `rgba(125, 211, 252, ${impactAlpha.toFixed(3)})`);
