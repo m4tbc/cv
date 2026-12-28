@@ -992,7 +992,7 @@
         nodes.forEach((n, idx) => {
           const isProd = idx === nodes.length - 1;
           drawRoundedRect(n.x, n.y, n.w, n.h, 9);
-          ctx.fillStyle = `rgba(5, 6, 8, ${(0.92 * ease).toFixed(3)})`;
+          ctx.fillStyle = `rgba(7, 12, 19, ${(0.9 * ease).toFixed(3)})`;
           ctx.fill();
 
           ctx.strokeStyle = isProd
