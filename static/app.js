@@ -25,10 +25,65 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Filtre de focus en direct (Complet / Infra & SysAdmin / DevOps & IaC)
+     2. Hero : bouton discret "Lire la suite" si l'accroche dépasse 2 lignes
+     ------------------------------------------------------------------------ */
+  const heroSummary = document.getElementById("hero-summary");
+  const heroSummaryToggle = document.getElementById("hero-summary-toggle");
+
+  function syncHeroSummaryToggle() {
+    if (!heroSummary || !heroSummaryToggle) return;
+    if (!heroSummary.classList.contains("is-clamped")) return;
+    const isOverflowing = heroSummary.scrollHeight > heroSummary.clientHeight + 2;
+    heroSummaryToggle.hidden = !isOverflowing;
+  }
+
+  if (heroSummary && heroSummaryToggle) {
+    syncHeroSummaryToggle();
+    window.addEventListener("resize", syncHeroSummaryToggle);
+    heroSummaryToggle.addEventListener("click", () => {
+      const clamped = heroSummary.classList.toggle("is-clamped");
+      heroSummaryToggle.textContent = clamped ? "Lire la suite" : "Réduire";
+      heroSummaryToggle.setAttribute("aria-expanded", String(!clamped));
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Filtre de focus + bouton "Tout déplier / Tout replier" (Expériences)
      ------------------------------------------------------------------------ */
   const focusButtons = Array.from(document.querySelectorAll("[data-focus-filter]"));
   const focusCards = Array.from(document.querySelectorAll("[data-focus-tags]"));
+  const expDetails = Array.from(document.querySelectorAll("details.exp-details"));
+  const toggleAllExpBtn = document.getElementById("toggle-all-exp");
+
+  function getVisibleExpDetails() {
+    return expDetails.filter((el) => {
+      const item = el.closest(".timeline-item");
+      return !item || !item.classList.contains("is-filtered-out");
+    });
+  }
+
+  function syncToggleAllExpButton() {
+    if (!toggleAllExpBtn) return;
+    const visible = getVisibleExpDetails();
+    const allOpen = visible.length > 0 && visible.every((el) => el.open);
+    toggleAllExpBtn.textContent = allOpen ? "Tout replier" : "Tout déplier";
+    toggleAllExpBtn.setAttribute("aria-pressed", String(allOpen));
+  }
+
+  if (toggleAllExpBtn) {
+    toggleAllExpBtn.addEventListener("click", () => {
+      const visible = getVisibleExpDetails();
+      const shouldOpen = !visible.every((el) => el.open);
+      visible.forEach((el) => {
+        el.open = shouldOpen;
+      });
+      syncToggleAllExpButton();
+    });
+  }
+
+  expDetails.forEach((el) => {
+    el.addEventListener("toggle", syncToggleAllExpButton);
+  });
 
   function applyScreenFocus(focus) {
     focusButtons.forEach((btn) => {
@@ -40,6 +95,7 @@
       card.classList.toggle("is-filtered-out", !match);
     });
     document.body.setAttribute("data-print-focus", focus);
+    syncToggleAllExpButton();
   }
 
   focusButtons.forEach((btn) => {
@@ -48,8 +104,10 @@
     });
   });
 
+  syncToggleAllExpButton();
+
   /* ------------------------------------------------------------------------
-     3. Recherche & filtre rapide des compétences
+     4. Recherche & filtre rapide des compétences
      ------------------------------------------------------------------------ */
   const searchInput = document.getElementById("skill-search");
   const catButtons = Array.from(document.querySelectorAll("[data-skill-cat]"));
@@ -109,33 +167,36 @@
   filterSkills();
 
   /* ------------------------------------------------------------------------
-     4. Dépliage automatique des <details> projets lors de l'impression PDF
+     5. Impression PDF / ATS : déplier tous les accordéons (Expériences + Projets)
      ------------------------------------------------------------------------ */
-  const projectDetails = Array.from(document.querySelectorAll("details.project-details"));
-  let detailsOpenedForPrint = [];
+  const allAccordions = Array.from(
+    document.querySelectorAll("details.exp-details, details.project-details")
+  );
+  let accordionsOpenedForPrint = [];
 
-  function expandDetailsForPrint() {
-    detailsOpenedForPrint = [];
-    projectDetails.forEach((el) => {
+  function expandAllForPrint() {
+    if (accordionsOpenedForPrint.length > 0) return;
+    allAccordions.forEach((el) => {
       if (!el.open) {
         el.open = true;
-        detailsOpenedForPrint.push(el);
+        accordionsOpenedForPrint.push(el);
       }
     });
   }
 
-  function restoreDetailsAfterPrint() {
-    detailsOpenedForPrint.forEach((el) => {
+  function restoreAfterPrint() {
+    accordionsOpenedForPrint.forEach((el) => {
       el.open = false;
     });
-    detailsOpenedForPrint = [];
+    accordionsOpenedForPrint = [];
+    syncToggleAllExpButton();
   }
 
-  window.addEventListener("beforeprint", expandDetailsForPrint);
-  window.addEventListener("afterprint", restoreDetailsAfterPrint);
+  window.addEventListener("beforeprint", expandAllForPrint);
+  window.addEventListener("afterprint", restoreAfterPrint);
 
   /* ------------------------------------------------------------------------
-     5. Modal "Export PDF / ATS" + micro-simulation CI/CD
+     6. Modal "Export PDF / ATS" + micro-simulation CI/CD
      ------------------------------------------------------------------------ */
   const modal = document.getElementById("export-modal");
   const openTriggers = Array.from(document.querySelectorAll("[data-open-export]"));
@@ -231,7 +292,7 @@
     modal.hidden = true;
     document.body.style.overflow = "";
 
-    expandDetailsForPrint();
+    expandAllForPrint();
     window.print();
   }
 

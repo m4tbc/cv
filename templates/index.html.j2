@@ -12,7 +12,7 @@
 </head>
 <body data-print-focus="all" data-print-projects="yes">
 
-  <!-- Navbar supérieure flottante / sticky façon Linear & Raycast -->
+  <!-- Navbar supérieure flottante / sticky -->
   <header class="nav-wrap no-print" role="banner">
     <div class="floating-nav">
       <a href="#overview" class="brand" aria-label="Retour en haut">
@@ -64,7 +64,7 @@
       </div>
     </div>
 
-    <!-- SECTION : PROFIL / HERO -->
+    <!-- SECTION : PROFIL / HERO (compact & above-the-fold) -->
     <section id="overview" class="section hero-section" data-section="overview">
       <div class="hero-content">
         <div class="hero-meta no-print">
@@ -82,13 +82,15 @@
         <div class="hero-identity no-print">
           <h1 class="hero-name">{{ cv.profile.name }}</h1>
           <p class="hero-headline">{{ cv.profile.headline }}</p>
-          {% if cv.profile.get('subtitle') %}
-          <p class="hero-subtitle">{{ cv.profile.subtitle }}</p>
-          {% endif %}
         </div>
 
         {% if cv.profile.get('summary') %}
-        <p class="hero-summary">{{ cv.profile.summary }}</p>
+        <div class="hero-summary-wrap">
+          <p class="hero-summary is-clamped" id="hero-summary">{{ cv.profile.summary }}</p>
+          <button type="button" class="inline-expand no-print" id="hero-summary-toggle" aria-expanded="false" hidden>
+            Lire la suite
+          </button>
+        </div>
         {% endif %}
 
         <div class="hero-actions no-print">
@@ -142,18 +144,23 @@
       {% endif %}
     </section>
 
-    <!-- SECTION : EXPÉRIENCES (Timeline sobre) -->
+    <!-- SECTION : EXPÉRIENCES (Timeline + Accordéons dépliables) -->
     <section id="experiences" class="section" data-section="experiences">
       <div class="section-head">
         <div class="section-head__text">
           <h2 class="section-title">Expériences</h2>
-          <p class="section-subtitle no-print">Exploitation de production, automatisation et résilience.</p>
+          <p class="section-subtitle no-print">Cliquez sur « Détails » pour afficher les réalisations clés.</p>
         </div>
 
-        <div class="segmented-pills no-print" role="group" aria-label="Filtrer les expériences par orientation">
-          <button type="button" class="seg-pill is-active" data-focus-filter="all">Complet</button>
-          <button type="button" class="seg-pill" data-focus-filter="infra">Infra &amp; SysAdmin</button>
-          <button type="button" class="seg-pill" data-focus-filter="devops">DevOps &amp; IaC</button>
+        <div class="section-controls no-print">
+          <div class="segmented-pills" role="group" aria-label="Filtrer les expériences par orientation">
+            <button type="button" class="seg-pill is-active" data-focus-filter="all">Complet</button>
+            <button type="button" class="seg-pill" data-focus-filter="infra">Infra &amp; SysAdmin</button>
+            <button type="button" class="seg-pill" data-focus-filter="devops">DevOps &amp; IaC</button>
+          </div>
+          <button type="button" class="toggle-all-btn" id="toggle-all-exp" aria-pressed="false">
+            Tout déplier
+          </button>
         </div>
       </div>
 
@@ -185,23 +192,32 @@
             </div>
 
             {% if exp_summary %}
-            <p class="card-summary">{{ exp_summary }}</p>
-            {% endif %}
-
-            {% if exp_bullets %}
-            <ul class="bullet-list">
-              {% for bullet in exp_bullets %}
-              <li>{{ bullet }}</li>
-              {% endfor %}
-            </ul>
+            <p class="card-summary exp-summary">{{ exp_summary }}</p>
             {% endif %}
 
             {% if exp.get('tags') %}
-            <div class="tag-list">
+            <div class="tag-list tag-list--compact">
               {% for tag in exp.tags %}
               <span class="tag mono">{{ tag }}</span>
               {% endfor %}
             </div>
+            {% endif %}
+
+            {% if exp_bullets %}
+            <details class="accordion exp-details"{% if loop.first %} open{% endif %}>
+              <summary class="accordion__toggle no-print">
+                <span class="toggle-label-closed">Détails ({{ exp_bullets | length }})</span>
+                <span class="toggle-label-open">Masquer les détails</span>
+                <span class="chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="accordion__body">
+                <ul class="bullet-list">
+                  {% for bullet in exp_bullets %}
+                  <li>{{ bullet }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </details>
             {% endif %}
           </div>
         </article>
@@ -209,7 +225,7 @@
       </div>
     </section>
 
-    <!-- SECTION : ÉTUDES DE CAS / PROJETS -->
+    <!-- SECTION : ÉTUDES DE CAS / PROJETS (Grille compacte + Détails dépliables) -->
     <section id="case-studies" class="section section--projects" data-section="case-studies">
       <div class="section-head">
         <div class="section-head__text">
@@ -245,7 +261,7 @@
           {% endif %}
 
           {% if proj_tags %}
-          <div class="tag-list">
+          <div class="tag-list tag-list--compact">
             {% for tag in proj_tags %}
             <span class="tag mono">{{ tag }}</span>
             {% endfor %}
@@ -253,14 +269,18 @@
           {% endif %}
 
           {% if has_details %}
-          <details class="project-details">
-            <summary class="project-details__toggle no-print">
-              <span class="toggle-label-closed">Afficher les enseignements &amp; précisions</span>
-              <span class="toggle-label-open">Masquer les détails</span>
+          <details class="accordion project-details">
+            <summary class="accordion__toggle no-print">
+              <span class="toggle-label-closed">Enseignements &amp; cadre</span>
+              <span class="toggle-label-open">Masquer</span>
               <span class="chevron" aria-hidden="true">⌄</span>
             </summary>
 
-            <div class="project-details__body">
+            <div class="accordion__body">
+              {% if proj.get('summary') %}
+              <p class="project-details__full-summary no-print">{{ proj.summary }}</p>
+              {% endif %}
+
               {% if proj.get('problem') %}
               <div class="detail-block">
                 <h4>Problème</h4>
