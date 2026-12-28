@@ -628,14 +628,14 @@ a {
   height: 26px;
   object-fit: contain;
   filter: grayscale(1) contrast(1.15) brightness(1.05);
-  opacity: 0.78;
-  transition: opacity 0.2s ease, filter 0.2s ease;
+  opacity: 0.75;
+  transition: opacity 0.25s ease;
 }
 
 .exp-card:hover .org-badge img,
 .exp-card[data-expanded="true"] .org-badge img,
 .exp-card[data-pinned="true"] .org-badge img {
-  opacity: 1;
+  opacity: 0.95;
 }
 
 .org-badge__initials {

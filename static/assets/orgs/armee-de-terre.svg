@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- 13e BCA : cor de chasse des Chasseurs Alpins + cime alpine -->
+  <circle cx="15" cy="17.5" r="6.5" stroke="#7da8c9" stroke-width="2.2"/>
+  <path d="M21 15.5C23.5 14.2 25.5 11.8 27 8.5L29 11.5C27 14.8 24.5 16.8 21.5 18" stroke="#7da8c9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9.5 13.5L5.5 10.5M4.5 11.5L6.5 9.5" stroke="#7da8c9" stroke-width="2" stroke-linecap="round"/>
+  <path d="M11.8 19.5L15 14.2L18.2 19.5" stroke="#7da8c9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
