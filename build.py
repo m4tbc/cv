@@ -98,14 +98,22 @@ def normalize_cv_data(raw: dict) -> dict:
     # 2. Profil : headline + statut du formulaire de contact anonyme (zéro email/téléphone)
     profile = dict(cv.get("profile") or {})
     profile["headline"] = profile.get("headline") or profile.get("role") or ""
+
+    def _is_real_url(url: str) -> bool:
+        val = (url or "").strip()
+        return bool(
+            val
+            and "[" not in val
+            and "]" not in val
+            and "placeholder" not in val.lower()
+            and val.startswith(("http://", "https://"))
+        )
+
     contact_url = str(profile.get("contact_form_url") or "").strip()
-    is_placeholder = (
-        not contact_url
-        or "[" in contact_url
-        or "]" in contact_url
-        or "placeholder" in contact_url.lower()
-    )
-    profile["contact_form_ready"] = not is_placeholder
+    contact_endpoint = str(profile.get("contact_endpoint") or "").strip()
+    profile["contact_form_ready"] = _is_real_url(contact_url)
+    profile["contact_endpoint"] = contact_endpoint if _is_real_url(contact_endpoint) else ""
+    profile["contact_endpoint_ready"] = bool(profile["contact_endpoint"])
     cv["profile"] = profile
 
     # 3. Compétences : accepte un mapping {Catégorie: [items]} ou une liste structurée

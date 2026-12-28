@@ -326,7 +326,130 @@
   window.addEventListener("afterprint", restoreAfterPrint);
 
   /* ------------------------------------------------------------------------
-     7. Modal "Export PDF / ATS" + micro-simulation CI/CD
+     7. Modal Contact anonyme (POST JSON sans exposition d'adresse e-mail)
+     ------------------------------------------------------------------------ */
+  const contactModal = document.getElementById("contact-modal");
+  const openContactTriggers = Array.from(document.querySelectorAll("[data-open-contact]"));
+  const closeContactTriggers = Array.from(document.querySelectorAll("[data-close-contact]"));
+  const contactForm = document.getElementById("contact-form");
+  const contactStatus = document.getElementById("contact-status");
+  const contactSubmitBtn = document.getElementById("contact-submit-btn");
+
+  let isSendingContact = false;
+
+  function setContactStatus(text, state) {
+    if (!contactStatus) return;
+    if (!text) {
+      contactStatus.hidden = true;
+      contactStatus.textContent = "";
+      contactStatus.className = "contact-status";
+      return;
+    }
+    contactStatus.hidden = false;
+    contactStatus.textContent = text;
+    contactStatus.className = "contact-status" + (state ? ` is-${state}` : "");
+  }
+
+  function openContactModal() {
+    if (!contactModal) return;
+    setContactStatus("", "");
+    contactModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    const firstInput = contactModal.querySelector("#contact-name");
+    if (firstInput) firstInput.focus();
+  }
+
+  function closeContactModal() {
+    if (!contactModal || isSendingContact) return;
+    contactModal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  openContactTriggers.forEach((el) => el.addEventListener("click", openContactModal));
+  closeContactTriggers.forEach((el) => el.addEventListener("click", closeContactModal));
+
+  if (contactModal) {
+    contactModal.addEventListener("click", (ev) => {
+      if (ev.target === contactModal) closeContactModal();
+    });
+  }
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (isSendingContact) return;
+
+      const endpoint = (contactForm.getAttribute("data-endpoint") || "").trim();
+      const gotcha = (contactForm.querySelector('[name="_gotcha"]')?.value || "").trim();
+      const name = (contactForm.querySelector('[name="name"]')?.value || "").trim();
+      const org = (contactForm.querySelector('[name="org"]')?.value || "").trim();
+      const message = (contactForm.querySelector('[name="message"]')?.value || "").trim();
+
+      // Honeypot rempli -> succès silencieux sans requête réseau
+      if (gotcha) {
+        setContactStatus("Message envoyé.", "ok");
+        contactForm.reset();
+        return;
+      }
+
+      if (!endpoint) {
+        setContactStatus(
+          "Endpoint de contact non encore configuré dans cv.yaml. Merci d'utiliser LinkedIn en attendant.",
+          "error"
+        );
+        return;
+      }
+
+      if (!name || !message) {
+        setContactStatus("Merci de renseigner votre nom/prénom ainsi que votre message.", "error");
+        return;
+      }
+
+      isSendingContact = true;
+      if (contactSubmitBtn) {
+        contactSubmitBtn.disabled = true;
+        contactSubmitBtn.textContent = "Envoi…";
+      }
+      setContactStatus("Envoi du message en cours…", "");
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            org,
+            message,
+            source: "cv-as-code",
+          }),
+        });
+
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+
+        setContactStatus("Message envoyé ✓ Merci pour votre prise de contact.", "ok");
+        contactForm.reset();
+      } catch (err) {
+        setContactStatus(
+          "Impossible d'envoyer le message pour le moment. Réessayez ou passez par LinkedIn.",
+          "error"
+        );
+      } finally {
+        isSendingContact = false;
+        if (contactSubmitBtn) {
+          contactSubmitBtn.disabled = false;
+          contactSubmitBtn.textContent = "Envoyer";
+        }
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Modal "Export PDF / ATS" + micro-simulation CI/CD
      ------------------------------------------------------------------------ */
   const modal = document.getElementById("export-modal");
   const openTriggers = Array.from(document.querySelectorAll("[data-open-export]"));
@@ -364,7 +487,10 @@
   }
 
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && modal && !modal.hidden) {
+    if (ev.key !== "Escape") return;
+    if (contactModal && !contactModal.hidden) {
+      closeContactModal();
+    } else if (modal && !modal.hidden) {
       closeModal();
     }
   });

@@ -4,7 +4,7 @@ profile:
   location: "France • Full Remote"
   availability: "À l'écoute d'opportunités ciblées"
   contact_mode: "anonymous_form"
-  contact_form_url: "https://[endpoint-ou-formulaire-anonyme]"
+  contact_endpoint: ""
   github: "https://github.com/m4tbc"
   linkedin: "https://www.linkedin.com/in/mathias-bl/"
   summary: >

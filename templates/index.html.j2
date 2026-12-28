@@ -12,14 +12,9 @@
 </head>
 <body data-print-focus="all" data-print-projects="yes">
 
-  <!-- Navbar supérieure flottante / sticky (ordre écran) -->
+  <!-- Navbar supérieure flottante / sticky (1 ligne propre) -->
   <header class="nav-wrap no-print" role="banner">
     <div class="floating-nav">
-      <a href="#overview" class="brand" aria-label="Retour en haut">
-        <span class="brand__dot" aria-hidden="true"></span>
-        <span class="brand__name">{{ cv.profile.name.split()[0] }}</span>
-      </a>
-
       <nav class="nav-links" aria-label="Navigation principale">
         <a href="#portfolio" class="nav-pill is-active" data-nav="portfolio">Portfolio</a>
         <a href="#experiences" class="nav-pill" data-nav="experiences">Expériences</a>
@@ -34,8 +29,16 @@
           GitHub ↗
         </a>
         {% endif %}
+        {% if cv.profile.get('linkedin') %}
+        <a class="nav-icon-link" href="{{ cv.profile.linkedin }}" target="_blank" rel="noopener noreferrer" title="LinkedIn">
+          LinkedIn ↗
+        </a>
+        {% endif %}
+        <button type="button" class="btn btn--subtle btn--sm" data-open-contact>
+          Contact
+        </button>
         <button type="button" class="btn btn--primary btn--sm" data-open-export>
-          Export PDF
+          CV PDF
         </button>
       </div>
     </div>
@@ -64,7 +67,7 @@
       </div>
     </div>
 
-    <!-- 1 & 2. NOM + TITRE (Hero ultra-direct, Portfolio immédiatement visible dessous) -->
+    <!-- 1 & 2. NOM + TITRE (Hero épuré sans doublons de CTA) -->
     <section id="overview" class="section hero-section no-print" data-section="overview">
       <div class="hero-content">
         <div class="hero-meta">
@@ -82,40 +85,6 @@
         <div class="hero-identity">
           <h1 class="hero-name">{{ cv.profile.name }}</h1>
           <p class="hero-headline">{{ cv.profile.headline }}</p>
-        </div>
-
-        <div class="hero-actions">
-          {% if cv.profile.get('linkedin') %}
-          <a class="action-pill action-pill--accent" href="{{ cv.profile.linkedin }}" target="_blank" rel="noopener noreferrer">
-            LinkedIn ↗
-          </a>
-          {% endif %}
-
-          {% if cv.profile.get('github') %}
-          <a class="action-pill" href="{{ cv.profile.github }}" target="_blank" rel="noopener noreferrer">
-            GitHub ↗
-          </a>
-          {% endif %}
-
-          {% if cv.profile.contact_form_ready %}
-          <a class="action-pill" href="{{ cv.profile.contact_form_url }}" target="_blank" rel="noopener noreferrer">
-            Formulaire de contact ↗
-          </a>
-          {% elif cv.profile.get('contact_mode') == 'anonymous_form' or cv.profile.get('contact_form_url') %}
-          <button
-            type="button"
-            class="action-pill action-pill--disabled"
-            disabled
-            aria-disabled="true"
-            title="Formulaire de contact anonyme en cours de mise en place — privilégier LinkedIn en attendant"
-          >
-            Contact anonyme (bientôt actif)
-          </button>
-          {% endif %}
-
-          <button type="button" class="action-pill action-pill--subtle" data-open-export>
-            CV complet (PDF / ATS)
-          </button>
         </div>
       </div>
     </section>
@@ -512,6 +481,93 @@
       </button>
     </footer>
   </main>
+
+  <!-- Modal Contact anonyme (sans exposition d'email) -->
+  <div class="modal-backdrop no-print" id="contact-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+      <div class="modal-card__head">
+        <div>
+          <h2 id="contact-modal-title" class="modal-card__title">Contact</h2>
+          <p class="modal-card__subtitle">Envoyez un message direct sans adresse e-mail exposée.</p>
+        </div>
+        <button type="button" class="close-btn" data-close-contact aria-label="Fermer">✕</button>
+      </div>
+
+      <form id="contact-form" data-endpoint="{{ cv.profile.contact_endpoint }}" novalidate>
+        <div class="modal-card__body">
+          {% if not cv.profile.contact_endpoint_ready %}
+          <div class="callout callout--warn" role="status">
+            <strong>Endpoint non configuré</strong>
+            <p>
+              Le formulaire anonyme n'est pas encore relié à un endpoint dans <code>cv.yaml</code>.
+              {% if cv.profile.get('linkedin') %}
+              En attendant, vous pouvez me joindre directement sur
+              <a class="inline-link" href="{{ cv.profile.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>.
+              {% endif %}
+            </p>
+          </div>
+          {% endif %}
+
+          <!-- Honeypot anti-spam caché -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="contact-website">Ne pas remplir</label>
+            <input id="contact-website" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="form-block">
+            <label for="contact-name" class="form-label">Nom / Prénom <span class="req">*</span></label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              class="form-input"
+              placeholder="ex. Claire Martin"
+              required
+              autocomplete="name"
+            >
+          </div>
+
+          <div class="form-block">
+            <label for="contact-org" class="form-label">Organisation / Poste <span class="opt">(optionnel)</span></label>
+            <input
+              id="contact-org"
+              name="org"
+              type="text"
+              class="form-input"
+              placeholder="ex. Tech Lead Infra — Entreprise"
+              autocomplete="organization"
+            >
+          </div>
+
+          <div class="form-block">
+            <label for="contact-message" class="form-label">Message <span class="req">*</span></label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="4"
+              class="form-input form-textarea"
+              placeholder="Contexte, poste ou échange souhaité…"
+              required
+            ></textarea>
+          </div>
+
+          <p class="contact-status" id="contact-status" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="modal-card__foot">
+          <button type="button" class="btn btn--ghost" data-close-contact>Annuler</button>
+          <button
+            type="submit"
+            class="btn btn--primary"
+            id="contact-submit-btn"
+            {% if not cv.profile.contact_endpoint_ready %}disabled{% endif %}
+          >
+            Envoyer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal moderne : Export PDF / ATS -->
   <div class="modal-backdrop no-print" id="export-modal" hidden>
