@@ -382,12 +382,12 @@
       const endpoint = (contactForm.getAttribute("data-endpoint") || "").trim();
       const gotcha = (contactForm.querySelector('[name="_gotcha"]')?.value || "").trim();
       const name = (contactForm.querySelector('[name="name"]')?.value || "").trim();
-      const org = (contactForm.querySelector('[name="org"]')?.value || "").trim();
+      const role = (contactForm.querySelector('[name="role"]')?.value || "").trim();
       const message = (contactForm.querySelector('[name="message"]')?.value || "").trim();
 
       // Honeypot rempli -> succès silencieux sans requête réseau
       if (gotcha) {
-        setContactStatus("Message envoyé.", "ok");
+        setContactStatus("Message envoyé ✓", "ok");
         contactForm.reset();
         return;
       }
@@ -412,6 +412,9 @@
       }
       setContactStatus("Envoi du message en cours…", "");
 
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+
       try {
         const resp = await fetch(endpoint, {
           method: "POST",
@@ -421,24 +424,43 @@
           },
           body: JSON.stringify({
             name,
-            org,
+            role,
             message,
-            source: "cv-as-code",
+            source: "m4tbc.github.io/cv",
+            ts: new Date().toISOString(),
           }),
+          signal: controller.signal,
         });
 
         if (!resp.ok) {
-          throw new Error(`HTTP ${resp.status}`);
+          let detail = "";
+          try {
+            const errJson = await resp.json();
+            if (errJson && typeof errJson.error === "string") {
+              detail = ` (${errJson.error})`;
+            }
+          } catch (_) {
+            // ignore non-JSON body
+          }
+          throw new Error(`HTTP ${resp.status}${detail}`);
         }
 
         setContactStatus("Message envoyé ✓ Merci pour votre prise de contact.", "ok");
         contactForm.reset();
       } catch (err) {
-        setContactStatus(
-          "Impossible d'envoyer le message pour le moment. Réessayez ou passez par LinkedIn.",
-          "error"
-        );
+        if (err && err.name === "AbortError") {
+          setContactStatus(
+            "Délai d'attente dépassé (8 s). Réessayez ou passez par LinkedIn.",
+            "error"
+          );
+        } else {
+          setContactStatus(
+            "Impossible d'envoyer le message pour le moment. Réessayez ou passez par LinkedIn.",
+            "error"
+          );
+        }
       } finally {
+        window.clearTimeout(timeoutId);
         isSendingContact = false;
         if (contactSubmitBtn) {
           contactSubmitBtn.disabled = false;

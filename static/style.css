@@ -225,6 +225,7 @@ a {
   font-size: 0.8rem;
   padding: 0.38rem 0.88rem;
   border-radius: var(--radius-pill);
+  white-space: nowrap;
 }
 
 .btn--primary {
@@ -386,11 +387,12 @@ a {
 
 .location-pill {
   font-size: 0.78rem;
-  color: var(--text-secondary);
+  font-weight: 500;
+  color: #7dd3fc;
   padding: 0.28rem 0.78rem;
   border-radius: var(--radius-pill);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
 }
 
 .hero-name {
