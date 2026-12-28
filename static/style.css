@@ -1141,22 +1141,18 @@ a {
 
 .training-card__top {
   width: 100%;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.training-card__year {
-  justify-self: start;
-}
-
-.training-card__center {
-  justify-self: center;
-}
-
-.training-card__right {
-  justify-self: end;
+.training-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .training-link--cert {

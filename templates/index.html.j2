@@ -459,15 +459,14 @@
         {% for training in cv.trainings %}
         <article class="glass-card training-card">
           <div class="training-card__top">
-            <div class="training-card__year">
-              {% if training.get('year') %}
-              <span class="date-pill mono">{{ training.year }}</span>
-              {% endif %}
-            </div>
-            <div class="training-card__center">
+            {% if training.get('year') %}
+            <span class="date-pill mono">{{ training.year }}</span>
+            {% endif %}
+            {% if training.course_url or training.certificate_url %}
+            <div class="training-links no-print">
               {% if training.course_url %}
               <a
-                class="edu-link training-link--course no-print"
+                class="edu-link training-link--course"
                 href="{{ training.course_url }}"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -476,11 +475,9 @@
                 Programme ↗
               </a>
               {% endif %}
-            </div>
-            <div class="training-card__right">
               {% if training.certificate_url %}
               <a
-                class="edu-link training-link--cert no-print"
+                class="edu-link training-link--cert"
                 href="{{ training.certificate_url }}"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -490,6 +487,7 @@
               </a>
               {% endif %}
             </div>
+            {% endif %}
           </div>
 
           <h3 class="card-title">
