@@ -1517,6 +1517,10 @@ a {
   color: var(--text-muted);
 }
 
+.ci-badge.is-running {
+  color: var(--accent);
+}
+
 .ci-badge.is-ok {
   color: var(--ok);
 }

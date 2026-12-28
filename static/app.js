@@ -482,6 +482,20 @@
   const ciStatus = document.getElementById("ci-status");
 
   let isRunningPipeline = false;
+  let exportRunId = 0;
+  const exportReducedMotion =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function resetExportTerminal() {
+    if (ciStatus) {
+      ciStatus.textContent = "ready";
+      ciStatus.className = "ci-badge";
+    }
+    if (ciLog) {
+      ciLog.textContent = "$ prêt — sélectionnez vos options puis lancez l'export PDF.";
+    }
+  }
 
   function openModal() {
     if (!modal) return;
@@ -489,15 +503,21 @@
     const radio = modal.querySelector(`input[name="export-focus"][value="${currentFocus}"]`);
     if (radio) radio.checked = true;
 
+    resetExportTerminal();
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     if (runExportBtn) runExportBtn.focus();
   }
 
   function closeModal() {
-    if (!modal || isRunningPipeline) return;
+    if (!modal) return;
+    // Permet d'annuler proprement un run CI en cours (via Annuler, Échap ou clic extérieur)
+    exportRunId += 1;
+    isRunningPipeline = false;
+    if (runExportBtn) runExportBtn.disabled = false;
     modal.hidden = true;
     document.body.style.overflow = "";
+    resetExportTerminal();
   }
 
   openTriggers.forEach((el) => el.addEventListener("click", openModal));
@@ -519,7 +539,34 @@
   });
 
   function wait(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise((resolve) => window.setTimeout(resolve, ms));
+  }
+
+  async function runExportStep(lines, prefixText, durationMs, runId) {
+    const lineIndex = lines.length;
+    if (exportReducedMotion) {
+      lines.push(`${prefixText}... ✓`);
+      if (ciLog) ciLog.textContent = lines.join("\n");
+      return true;
+    }
+
+    const frames = [".", "..", "..."];
+    const sliceMs = Math.max(80, Math.round(durationMs / frames.length));
+    for (let i = 0; i < frames.length; i += 1) {
+      if (runId !== exportRunId) return false;
+      lines[lineIndex] = `${prefixText}${frames[i]}`;
+      if (ciLog) ciLog.textContent = lines.join("\n");
+      if (ciStatus) {
+        ciStatus.textContent = `running${frames[i]}`;
+        ciStatus.className = "ci-badge is-running";
+      }
+      await wait(sliceMs);
+    }
+
+    if (runId !== exportRunId) return false;
+    lines[lineIndex] = `${prefixText}... ✓`;
+    if (ciLog) ciLog.textContent = lines.join("\n");
+    return true;
   }
 
   async function runExportPipeline() {
@@ -537,35 +584,42 @@
           ? "DevOps & IaC"
           : "Complet";
 
+    const runId = ++exportRunId;
     isRunningPipeline = true;
     if (runExportBtn) runExportBtn.disabled = true;
-    if (ciStatus) {
-      ciStatus.textContent = "running…";
-      ciStatus.className = "ci-badge";
-    }
 
     const lines = [];
-    const appendLine = (text) => {
-      lines.push(text);
-      if (ciLog) ciLog.textContent = lines.join("\n");
-    };
 
-    appendLine("[1/3] Parsing cv.yaml...");
-    await wait(220);
-    appendLine(`[2/3] Applying profile (focus="${focusLabel}", projects=${includeProjects})...`);
+    if (!(await runExportStep(lines, "[1/3] Parsing cv.yaml", 340, runId))) return;
 
+    // Applique les filtres sur la vue imprimable (et cohérence DOM)
     document.body.setAttribute("data-print-focus", focus);
     document.body.setAttribute("data-print-projects", includeProjects);
     applyScreenFocus(focus);
 
-    await wait(240);
-    appendLine("[3/3] Rendering ATS print view... ✓");
+    if (
+      !(await runExportStep(
+        lines,
+        `[2/3] Applying profile (focus="${focusLabel}", projects=${includeProjects})`,
+        360,
+        runId
+      ))
+    ) {
+      return;
+    }
+
+    if (!(await runExportStep(lines, "[3/3] Rendering ATS print view", 320, runId))) return;
+
     if (ciStatus) {
       ciStatus.textContent = "passing ✓";
       ciStatus.className = "ci-badge is-ok";
     }
 
-    await wait(200);
+    if (!exportReducedMotion) {
+      await wait(270);
+      if (runId !== exportRunId) return;
+    }
+
     isRunningPipeline = false;
     if (runExportBtn) runExportBtn.disabled = false;
     modal.hidden = true;
