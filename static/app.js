@@ -580,8 +580,8 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Hero Canvas interactif : pluie de code sobre -> Pipeline Infra
-        (CODE -> CI -> IAC -> PROD) avec support prefers-reduced-motion
+     9. Hero Canvas interactif : pluie de code continue (descente seule)
+        qui s'arrête sur les toits des 4 blocs CODE -> CI -> IAC -> PROD au survol
      ------------------------------------------------------------------------ */
   const heroCanvas = document.getElementById("hero-matrix-pipeline");
   if (heroCanvas && heroCanvas.getContext) {
@@ -591,96 +591,115 @@
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const STAGES = ["CODE", "CI", "IAC", "PROD"];
-    const GLYPHS = ["0", "1", "{}", "/>", "::", "=>", "tf", "k8s", "ci", "sh", "[]", "##", "ops", "yml"];
+    const GLYPHS = ["0", "1", "{", "}", "|", "/", ">", ":", "_", "=", "-"];
+    const HOVER_RAMP_SEC = 1.4;
+    const LEAVE_DEBOUNCE_MS = 120;
+    const TRAIL_LEN = 5;
+    const STEP_Y = 12;
 
     let width = 0;
     let height = 0;
     let dpr = 1;
     let nodes = [];
-    let particles = [];
+    let drops = [];
+    let splashes = [];
     let targetHover = reducedMotion ? 1 : 0;
     let hoverProgress = reducedMotion ? 1 : 0;
-    let pointerX = -1000;
-    let pointerY = -1000;
+    let leaveTimer = null;
     let rafId = null;
-    let tick = 0;
+    let lastTs = 0;
+    let elapsed = 0;
+
+    function randomGlyph() {
+      return GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+    }
 
     function computePipelineGeometry() {
-      const padX = 22;
+      const padX = 20;
       const count = STAGES.length;
-      const gap = Math.max(16, Math.min(26, width * 0.065));
-      const boxW = Math.max(50, Math.min(68, (width - padX * 2 - gap * (count - 1)) / count));
+      const gap = Math.max(15, Math.min(24, width * 0.06));
+      const boxW = Math.max(48, Math.min(68, (width - padX * 2 - gap * (count - 1)) / count));
       const boxH = 34;
       const totalW = boxW * count + gap * (count - 1);
       const startX = (width - totalW) / 2;
-      const cy = height / 2;
+      const cy = height * 0.52;
 
       nodes = STAGES.map((label, idx) => {
         const x = startX + idx * (boxW + gap);
         const y = cy - boxH / 2;
-        return { label, x, y, w: boxW, h: boxH, cx: x + boxW / 2, cy };
+        return { label, x, y, w: boxW, h: boxH, cx: x + boxW / 2, cy, roofGlow: 0 };
       });
     }
 
-    function buildTargetPoints() {
-      const pts = [];
-      // Points répartis autour des 4 nœuds
-      nodes.forEach((n) => {
-        const perims = [
-          [n.x + 6, n.y],
-          [n.cx, n.y],
-          [n.x + n.w - 6, n.y],
-          [n.x + n.w, n.cy],
-          [n.x + n.w - 6, n.y + n.h],
-          [n.cx, n.y + n.h],
-          [n.x + 6, n.y + n.h],
-          [n.x, n.cy],
-          [n.x + n.w * 0.25, n.y],
-          [n.x + n.w * 0.75, n.y],
-          [n.x + n.w * 0.25, n.y + n.h],
-          [n.x + n.w * 0.75, n.y + n.h],
-        ];
-        perims.forEach(([tx, ty]) => pts.push({ tx, ty, kind: "node" }));
-      });
+    function makeDrop(x, initialY) {
+      const trail = [];
+      for (let i = 0; i < TRAIL_LEN; i += 1) {
+        trail.push(randomGlyph());
+      }
+      return {
+        x,
+        y: initialY,
+        baseSpeed: 22 + Math.random() * 24, // px/sec, lent et calme
+        alpha: 0.24 + Math.random() * 0.28,
+        tintCyan: Math.random() < 0.35,
+        trail,
+        glyphTimer: Math.random() * 0.6,
+        state: "falling", // "falling" | "rooftop"
+        roofNode: null,
+        roofLife: 0,
+      };
+    }
 
-      // Points le long des 3 arêtes reliant les nœuds
-      for (let i = 0; i < nodes.length - 1; i += 1) {
-        const a = nodes[i];
-        const b = nodes[i + 1];
-        const x1 = a.x + a.w + 2;
-        const x2 = b.x - 2;
-        for (let s = 1; s <= 4; s += 1) {
-          pts.push({
-            tx: x1 + ((x2 - x1) * s) / 5,
-            ty: a.cy,
-            kind: "edge",
-          });
+    function respawnDrop(drop) {
+      drop.y = -Math.random() * (height * 0.55) - 10;
+      drop.baseSpeed = 22 + Math.random() * 24;
+      drop.alpha = 0.24 + Math.random() * 0.28;
+      drop.tintCyan = Math.random() < 0.35;
+      drop.state = "falling";
+      drop.roofNode = null;
+      drop.roofLife = 0;
+      for (let i = 0; i < drop.trail.length; i += 1) {
+        drop.trail[i] = randomGlyph();
+      }
+    }
+
+    function initDrops() {
+      const colSpacing = 12;
+      const cols = Math.max(18, Math.floor((width - 12) / colSpacing));
+      const offsetX = (width - (cols - 1) * colSpacing) / 2;
+      drops = [];
+      splashes = [];
+      for (let c = 0; c < cols; c += 1) {
+        const x = offsetX + c * colSpacing;
+        drops.push(makeDrop(x, Math.random() * (height + 40) - 20));
+        // Une 2e goutte décalée sur une colonne sur deux pour une pluie régulière et douce
+        if (c % 2 === 0) {
+          drops.push(makeDrop(x, Math.random() * (height + 40) - height * 0.55));
         }
       }
-      return pts;
     }
 
-    function initParticles() {
-      const targets = buildTargetPoints();
-      const cols = Math.max(12, Math.floor(width / 20));
-      particles = targets.map((t, i) => {
-        const col = i % cols;
-        const rx = ((col + 0.5) / cols) * width + (Math.random() - 0.5) * 6;
-        const ry = Math.random() * height;
-        return {
-          x: reducedMotion ? t.tx : rx,
-          y: reducedMotion ? t.ty : ry,
-          rx,
-          ry,
-          tx: t.tx,
-          ty: t.ty,
-          kind: t.kind,
-          speed: 0.35 + Math.random() * 0.55,
-          glyph: GLYPHS[i % GLYPHS.length],
-          alpha: 0.2 + Math.random() * 0.3,
-          phase: Math.random() * Math.PI * 2,
-        };
-      });
+    function findNodeAtX(x) {
+      for (let i = 0; i < nodes.length; i += 1) {
+        const n = nodes[i];
+        if (x >= n.x - 1 && x <= n.x + n.w + 1) {
+          return n;
+        }
+      }
+      return null;
+    }
+
+    function spawnRoofSplash(x, y) {
+      for (let dir = -1; dir <= 1; dir += 2) {
+        splashes.push({
+          x,
+          y,
+          vx: dir * (10 + Math.random() * 14),
+          vy: -(4 + Math.random() * 6),
+          life: 0,
+          maxLife: 0.45 + Math.random() * 0.25,
+        });
+      }
     }
 
     function drawRoundedRect(x, y, w, h, r) {
@@ -697,62 +716,160 @@
       ctx.closePath();
     }
 
+    function updateSimulation(dt) {
+      elapsed += dt;
+
+      // Amortissement très lent (~1.4s) entre 0 et 1
+      const delta = dt / HOVER_RAMP_SEC;
+      if (hoverProgress < targetHover) {
+        hoverProgress = Math.min(targetHover, hoverProgress + delta);
+      } else if (hoverProgress > targetHover) {
+        hoverProgress = Math.max(targetHover, hoverProgress - delta);
+      }
+
+      const pipelineActive = hoverProgress > 0.25;
+
+      // Décroissance douce de la lueur sur le toit de chaque bloc
+      nodes.forEach((n) => {
+        n.roofGlow = Math.max(0, n.roofGlow - dt * 1.4);
+      });
+
+      // Mise à jour des gouttes (descente uniquement, jamais de remontée)
+      for (let i = 0; i < drops.length; i += 1) {
+        const d = drops[i];
+        d.glyphTimer -= dt;
+        if (d.glyphTimer <= 0) {
+          d.glyphTimer = 0.35 + Math.random() * 0.55;
+          d.trail[0] = randomGlyph();
+        }
+
+        if (d.state === "rooftop") {
+          if (!pipelineActive) {
+            // Le pipeline disparaît : la goutte reprend librement sa chute vers le bas
+            d.state = "falling";
+            d.roofNode = null;
+            d.roofLife = 0;
+          } else {
+            d.roofLife += dt / 0.65;
+            if (d.roofLife >= 1) {
+              respawnDrop(d);
+            }
+          }
+          continue;
+        }
+
+        const node = pipelineActive ? findNodeAtX(d.x) : null;
+        let speed = d.baseSpeed;
+
+        // Ralentissement progressif à l'approche du toit d'un bloc
+        if (node && d.y < node.y && node.y - d.y < 18) {
+          const proximity = Math.max(0.22, (node.y - d.y) / 18);
+          speed *= 0.35 + 0.65 * proximity;
+        }
+
+        const prevY = d.y;
+        d.y += speed * dt;
+
+        // Impact sur le bord supérieur du bloc : arrêt net sur le toit + petite lueur cyan
+        if (node && prevY <= node.y + 1 && d.y >= node.y - 0.5) {
+          d.y = node.y;
+          d.state = "rooftop";
+          d.roofNode = node;
+          d.roofLife = 0;
+          node.roofGlow = Math.min(1, node.roofGlow + 0.45);
+          spawnRoofSplash(d.x, node.y);
+          continue;
+        }
+
+        if (d.y - TRAIL_LEN * STEP_Y > height + 8) {
+          respawnDrop(d);
+        }
+      }
+
+      // Mise à jour des micro-éclaboussures sur le toit
+      for (let i = splashes.length - 1; i >= 0; i -= 1) {
+        const s = splashes[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          splashes.splice(i, 1);
+          continue;
+        }
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vy += 28 * dt;
+      }
+    }
+
     function renderFrame() {
       if (width <= 0 || height <= 0) return;
       ctx.clearRect(0, 0, width, height);
 
-      // Lueur douce suivant le curseur au survol
-      if (hoverProgress > 0.02 && pointerX >= 0 && pointerY >= 0) {
-        const glow = ctx.createRadialGradient(pointerX, pointerY, 4, pointerX, pointerY, 110);
-        glow.addColorStop(0, `rgba(56, 189, 248, ${0.11 * hoverProgress})`);
-        glow.addColorStop(1, "rgba(56, 189, 248, 0)");
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, width, height);
-      }
+      // Courbe smoothstep pour le fondu du pipeline
+      const ease = hoverProgress * hoverProgress * (3 - 2 * hoverProgress);
+      const pipelineActive = hoverProgress > 0.25;
 
-      // 1. Particules / pluie de code qui convergent vers la silhouette du pipeline
-      ctx.font = '500 10px "JetBrains Mono", ui-monospace, monospace';
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      // 1. Pluie de code continue (toujours descendante)
+      if (!reducedMotion) {
+        ctx.font = '500 10px "JetBrains Mono", ui-monospace, monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
 
-      particles.forEach((p) => {
-        if (!reducedMotion) {
-          p.ry += p.speed * (1 - hoverProgress * 0.88);
-          if (p.ry > height + 10) {
-            p.ry = -10;
-            p.glyph = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        for (let i = 0; i < drops.length; i += 1) {
+          const d = drops[i];
+          const roofFade = d.state === "rooftop" ? Math.max(0, 1 - d.roofLife) : 1;
+          const node = pipelineActive ? findNodeAtX(d.x) : null;
+
+          for (let t = 0; t < TRAIL_LEN; t += 1) {
+            const gy = d.y - t * STEP_Y;
+            if (gy < -12 || gy > height + 12) continue;
+
+            // Ne jamais dessiner de glyphe à l'intérieur d'un bloc quand le pipeline est actif
+            let insideFactor = 1;
+            if (node && gy > node.y + 1 && gy < node.y + node.h) {
+              insideFactor = Math.max(0, 1 - ease * 1.2);
+              if (insideFactor <= 0.02) continue;
+            }
+
+            const trailDecay = 1 - t / TRAIL_LEN;
+            const alpha = d.alpha * trailDecay * trailDecay * roofFade * insideFactor;
+            if (alpha <= 0.01) continue;
+
+            if (t === 0 && (d.tintCyan || d.state === "rooftop")) {
+              ctx.fillStyle = `rgba(125, 211, 252, ${Math.min(0.68, alpha * 1.45).toFixed(3)})`;
+            } else {
+              ctx.fillStyle = `rgba(148, 163, 184, ${alpha.toFixed(3)})`;
+            }
+            ctx.fillText(d.trail[t], d.x, gy);
           }
-          const destX = p.rx + (p.tx - p.rx) * hoverProgress;
-          const destY = p.ry + (p.ty - p.ry) * hoverProgress;
-          p.x += (destX - p.x) * 0.14;
-          p.y += (destY - p.y) * 0.14;
+
+          // Petite lueur cyan discrète au point de contact sur le toit
+          if (d.state === "rooftop" && d.roofLife < 0.85) {
+            const impactAlpha = (1 - d.roofLife / 0.85) * 0.55 * ease;
+            const glow = ctx.createRadialGradient(d.x, d.y, 0.5, d.x, d.y, 7);
+            glow.addColorStop(0, `rgba(125, 211, 252, ${impactAlpha.toFixed(3)})`);
+            glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
-        if (hoverProgress < 0.72) {
-          // Mode pluie sobre (gris-bleu / cyan discret)
-          const rainAlpha = p.alpha * (1 - hoverProgress * 0.85);
-          ctx.fillStyle =
-            p.kind === "edge"
-              ? `rgba(56, 189, 248, ${rainAlpha.toFixed(3)})`
-              : `rgba(148, 163, 184, ${rainAlpha.toFixed(3)})`;
-          ctx.fillText(p.glyph, p.x, p.y);
-        }
-
-        if (hoverProgress > 0.2) {
-          // Petits points d'ancrage cyan qui forment la silhouette
-          const dotAlpha = Math.min(0.65, hoverProgress * 0.55);
-          ctx.fillStyle = `rgba(56, 189, 248, ${dotAlpha.toFixed(3)})`;
+        // Micro-éclaboussures sur le toit
+        for (let i = 0; i < splashes.length; i += 1) {
+          const s = splashes[i];
+          const a = (1 - s.life / s.maxLife) * 0.55 * ease;
+          if (a <= 0.01) continue;
+          ctx.fillStyle = `rgba(125, 211, 252, ${a.toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 1.35, 0, Math.PI * 2);
+          ctx.arc(s.x, s.y, 1.1, 0, Math.PI * 2);
           ctx.fill();
         }
-      });
+      }
 
-      // 2. Schéma du pipeline (fondu progressif au survol ou statique en reduced-motion)
-      if (hoverProgress > 0.08) {
-        const a = Math.min(1, Math.max(0, (hoverProgress - 0.08) / 0.92));
-
-        // Arêtes & impulsions entre les 4 nœuds
+      // 2. Silhouette du pipeline CODE -> CI -> IAC -> PROD (fondu progressif, sans texte d'aide)
+      if (ease > 0.01) {
+        // Connecteurs fins entre les 4 blocs
         for (let i = 0; i < nodes.length - 1; i += 1) {
           const left = nodes[i];
           const right = nodes[i + 1];
@@ -760,72 +877,74 @@
           const x2 = right.x - 3;
           const y = left.cy;
 
-          ctx.strokeStyle = `rgba(56, 189, 248, ${(0.32 * a).toFixed(3)})`;
-          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(0.28 * ease).toFixed(3)})`;
+          ctx.lineWidth = 1.15;
           ctx.beginPath();
           ctx.moveTo(x1, y);
           ctx.lineTo(x2, y);
           ctx.stroke();
 
-          // Pointe de flèche discrète
           ctx.beginPath();
-          ctx.moveTo(x2 - 4, y - 3);
+          ctx.moveTo(x2 - 4, y - 2.8);
           ctx.lineTo(x2, y);
-          ctx.lineTo(x2 - 4, y + 3);
+          ctx.lineTo(x2 - 4, y + 2.8);
           ctx.stroke();
 
-          // Impulsion lumineuse subtile le long du flux
+          // Impulsion très douce sur l'arête
           if (!reducedMotion) {
-            const phase = ((tick * 0.015) + i * 0.33) % 1;
+            const phase = (elapsed * 0.55 + i * 0.33) % 1;
             const px = x1 + (x2 - x1) * phase;
-            ctx.fillStyle = `rgba(125, 211, 252, ${(0.85 * a).toFixed(3)})`;
+            ctx.fillStyle = `rgba(125, 211, 252, ${(0.65 * ease).toFixed(3)})`;
             ctx.beginPath();
-            ctx.arc(px, y, 2, 0, Math.PI * 2);
+            ctx.arc(px, y, 1.6, 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // Boîtes des 4 étapes CODE -> CI -> IAC -> PROD
+        // Les 4 blocs du pipeline
         nodes.forEach((n, idx) => {
-          drawRoundedRect(n.x, n.y, n.w, n.h, 9);
-          ctx.fillStyle = `rgba(11, 18, 28, ${(0.86 * a).toFixed(3)})`;
-          ctx.fill();
           const isProd = idx === nodes.length - 1;
+          drawRoundedRect(n.x, n.y, n.w, n.h, 9);
+          ctx.fillStyle = `rgba(7, 12, 19, ${(0.9 * ease).toFixed(3)})`;
+          ctx.fill();
+
           ctx.strokeStyle = isProd
-            ? `rgba(34, 197, 94, ${(0.48 * a).toFixed(3)})`
-            : `rgba(56, 189, 248, ${(0.42 * a).toFixed(3)})`;
-          ctx.lineWidth = 1.2;
+            ? `rgba(34, 197, 94, ${(0.42 * ease).toFixed(3)})`
+            : `rgba(56, 189, 248, ${(0.36 * ease).toFixed(3)})`;
+          ctx.lineWidth = 1.15;
           ctx.stroke();
 
+          // Légère accumulation lumineuse sur le bord supérieur du bloc quand la pluie touche le toit
+          if (!reducedMotion && n.roofGlow > 0.02) {
+            const roofLineAlpha = n.roofGlow * 0.55 * ease;
+            ctx.strokeStyle = `rgba(125, 211, 252, ${roofLineAlpha.toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(n.x + 7, n.y + 0.5);
+            ctx.lineTo(n.x + n.w - 7, n.y + 0.5);
+            ctx.stroke();
+          }
+
           ctx.font = '600 10.5px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
           ctx.fillStyle = isProd
-            ? `rgba(134, 239, 172, ${(0.95 * a).toFixed(3)})`
-            : `rgba(224, 242, 254, ${(0.95 * a).toFixed(3)})`;
+            ? `rgba(134, 239, 172, ${(0.92 * ease).toFixed(3)})`
+            : `rgba(224, 242, 254, ${(0.92 * ease).toFixed(3)})`;
           ctx.fillText(n.label, n.cx, n.cy + 0.5);
         });
-
-        // Légende discrète en bas du canvas
-        ctx.font = '500 9px "JetBrains Mono", ui-monospace, monospace';
-        ctx.fillStyle = `rgba(148, 163, 184, ${(0.65 * a).toFixed(3)})`;
-        ctx.fillText("pipeline: active · zero-downtime", width / 2, height - 15);
-      } else {
-        // Légende discrète au repos
-        ctx.font = '500 9px "JetBrains Mono", ui-monospace, monospace';
-        ctx.fillStyle = "rgba(148, 163, 184, 0.38)";
-        ctx.fillText("hover → assemble pipeline", width / 2, height - 15);
       }
     }
 
-    function loop() {
+    function loop(ts) {
       if (document.hidden || width <= 0) {
         rafId = null;
+        lastTs = 0;
         return;
       }
-      tick += 1;
-      hoverProgress += (targetHover - hoverProgress) * 0.09;
-      if (Math.abs(targetHover - hoverProgress) < 0.002) {
-        hoverProgress = targetHover;
-      }
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      updateSimulation(dt);
       renderFrame();
       rafId = window.requestAnimationFrame(loop);
     }
@@ -836,6 +955,7 @@
         return;
       }
       if (!rafId && !document.hidden && width > 0) {
+        lastTs = 0;
         rafId = window.requestAnimationFrame(loop);
       }
     }
@@ -852,28 +972,27 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       computePipelineGeometry();
-      initParticles();
+      initDrops();
       renderFrame();
       startLoop();
     }
 
     heroCanvas.addEventListener("mouseenter", () => {
-      targetHover = 1;
-      startLoop();
-    });
-
-    heroCanvas.addEventListener("pointermove", (ev) => {
-      const rect = heroCanvas.getBoundingClientRect();
-      pointerX = ev.clientX - rect.left;
-      pointerY = ev.clientY - rect.top;
+      if (leaveTimer) {
+        window.clearTimeout(leaveTimer);
+        leaveTimer = null;
+      }
       targetHover = 1;
       startLoop();
     });
 
     heroCanvas.addEventListener("mouseleave", () => {
-      if (!reducedMotion) targetHover = 0;
-      pointerX = -1000;
-      pointerY = -1000;
+      if (reducedMotion) return;
+      if (leaveTimer) window.clearTimeout(leaveTimer);
+      leaveTimer = window.setTimeout(() => {
+        leaveTimer = null;
+        targetHover = 0;
+      }, LEAVE_DEBOUNCE_MS);
     });
 
     document.addEventListener("visibilitychange", () => {
