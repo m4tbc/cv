@@ -272,11 +272,14 @@
   filterSkills();
 
   /* ------------------------------------------------------------------------
-     6. Impression PDF : Moderne (Sidebar 2 colonnes plein bord) ou ATS brut
+     6. Impression PDF : Moderne (Sidebar 2 pages plein bord) ou ATS brut
+        Page 1 : Sidebar (Identité + Stack) | Main (Accroche + Expériences)
+        Page 2 : Sidebar (Diplômes + Formations + lien GitHub) | Main (Portfolio)
         Dépliage complet avant impression et restauration exacte sur afterprint
      ------------------------------------------------------------------------ */
   const mainContainer = document.getElementById("main");
   const printHeaderEl = mainContainer ? mainContainer.querySelector(".print-header") : null;
+  const printSidebarGithubEl = document.getElementById("print-sidebar-github");
   const portfolioSection = document.getElementById("portfolio");
   const aboutSection = document.getElementById("about");
   const experiencesSection = document.getElementById("experiences");
@@ -302,55 +305,55 @@
       const layout = document.body.getAttribute("data-print-layout") || "modern";
 
       if (layout === "modern") {
-        const shell = document.createElement("table");
-        shell.className = "print-modern-shell";
+        const wrapper = document.createElement("div");
+        wrapper.className = "print-modern-pages";
 
-        const thead = document.createElement("thead");
-        const theadRow = document.createElement("tr");
-        const theadCell = document.createElement("td");
-        theadCell.className = "print-page-gap";
-        theadRow.appendChild(theadCell);
-        thead.appendChild(theadRow);
+        // Page 1 : Identité + Stack dans la sidebar | Accroche + Expériences à droite
+        const page1 = document.createElement("div");
+        page1.className = "print-modern-page print-modern-page--1";
 
-        const tfoot = document.createElement("tfoot");
-        const tfootRow = document.createElement("tr");
-        const tfootCell = document.createElement("td");
-        tfootCell.className = "print-page-gap";
-        tfootRow.appendChild(tfootCell);
-        tfoot.appendChild(tfootRow);
+        const sidebar1 = document.createElement("aside");
+        sidebar1.className = "print-modern-sidebar print-modern-sidebar--p1";
 
-        const tbody = document.createElement("tbody");
-        const tbodyRow = document.createElement("tr");
-        const tbodyCell = document.createElement("td");
+        const mainCol1 = document.createElement("div");
+        mainCol1.className = "print-modern-main print-modern-main--p1";
 
-        const grid = document.createElement("div");
-        grid.className = "print-modern-grid";
-
-        const sidebar = document.createElement("aside");
-        sidebar.className = "print-modern-sidebar";
-
-        const mainCol = document.createElement("div");
-        mainCol.className = "print-modern-main";
-
-        [printHeaderEl, stackSection, diplomasSection, trainingsSection].forEach((el) => {
-          if (el) sidebar.appendChild(el);
+        [printHeaderEl, stackSection].forEach((el) => {
+          if (el) sidebar1.appendChild(el);
         });
 
-        [aboutSection, experiencesSection, portfolioSection].forEach((el) => {
-          if (el) mainCol.appendChild(el);
+        [aboutSection, experiencesSection].forEach((el) => {
+          if (el) mainCol1.appendChild(el);
         });
 
-        grid.appendChild(sidebar);
-        grid.appendChild(mainCol);
-        tbodyCell.appendChild(grid);
-        tbodyRow.appendChild(tbodyCell);
-        tbody.appendChild(tbodyRow);
+        page1.appendChild(sidebar1);
+        page1.appendChild(mainCol1);
 
-        shell.appendChild(thead);
-        shell.appendChild(tbody);
-        shell.appendChild(tfoot);
+        // Page 2 : Diplômes + Formations + lien GitHub en bas de sidebar | Portfolio à droite
+        const page2 = document.createElement("div");
+        page2.className = "print-modern-page print-modern-page--2";
 
-        printModernGrid = shell;
+        const sidebar2 = document.createElement("aside");
+        sidebar2.className = "print-modern-sidebar print-modern-sidebar--p2";
+
+        const mainCol2 = document.createElement("div");
+        mainCol2.className = "print-modern-main print-modern-main--p2";
+
+        [diplomasSection, trainingsSection, printSidebarGithubEl].forEach((el) => {
+          if (el) sidebar2.appendChild(el);
+        });
+
+        if (portfolioSection) {
+          mainCol2.appendChild(portfolioSection);
+        }
+
+        page2.appendChild(sidebar2);
+        page2.appendChild(mainCol2);
+
+        wrapper.appendChild(page1);
+        wrapper.appendChild(page2);
+
+        printModernGrid = wrapper;
         mainContainer.insertBefore(printModernGrid, mainContainer.firstChild);
       } else if (portfolioSection) {
         if (aboutSection) {
