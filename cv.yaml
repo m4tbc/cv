@@ -1,17 +1,17 @@
 profile:
   name: "Mathias Blondeau-Coulet"
-  headline: "Ingénieur Systèmes Cloud / DevOps — IaC, Fiabilité & Automatisation IA-augmentée"
+  headline: "Ingénieur Systèmes Cloud / DevOps — IaC/SRE"
   location: "France • Full Remote"
   availability: "À l'écoute d'opportunités ciblées"
   contact_mode: "anonymous_form"
   contact_endpoint: "https://cv-contact-worker.mathiasblondeaucoulet.workers.dev"
   github: "https://github.com/m4tbc"
   linkedin: "https://www.linkedin.com/in/mathias-bl/"
-  summary: >
-    Ingénieur Systèmes Cloud & DevOps (10 ans d'expérience IT, dont 5 ans en MCO,
-    IaC et résolution d'incidents N2/N3 en production). Solide socle Linux/Windows,
-    réseaux, conteneurisation et supervision, complété par une pratique pragmatique
-    de l'automatisation et de l'orchestration IA pour accélérer l'outillage et la fiabilité.
+  summary: >-
+    Ingénieur Cloud/DevOps full remote, fort de 10 ans d’expérience IT dont 5 années
+    dédiées au maintien en condition opérationnelle (MCO) d’infrastructures Cloud et à l'IaC.
+    Spécialisé dans l’administration d’infrastructures complexes et la résolution d’incidents
+    critiques (N2/N3) en environnement de production
 
 skills:
   OS & Infra:
@@ -92,45 +92,41 @@ experiences:
       - "Rigueur opérationnelle, discipline d'exécution, gestion du stress en situation critique et travail en équipe."
 
 projects:
-  - name: "AnonLLM / llmanon"
+  - name: "llmanon"
     headline: "Outil local d'anonymisation de prompts LLM en mémoire vive"
     logo: "llmanon"
-    angle: "Hygiène de données & pragmatisme sécurité"
     stack: ["Python", "Tkinter", "Regex", "RAM-only"]
     summary: >
       Utilitaire local en mémoire vive (zéro écriture disque) pour masquer clés privées,
       DSN/URI, secrets, IP, emails et domaines avant prompt LLM, avec exclusions de session,
       masquage manuel et réhydratation en un passage.
-    takeaway: "Les regex seules ne suffisent pas sur du code réel : garder un contrôle manuel et un garde-fou de relecture."
-  - name: "pl4tform (Homelab ARM64 / Ops)"
-    headline: "Infrastructure auto-hébergée zéro-trust, observée et automatisée sur ARM64"
+  - name: "pl4tform"
+    headline: "Infrastructure auto-hébergée"
     logo: "pl4tform"
-    angle: "Architecture & SRE"
     stack: ["Raspberry Pi 5", "Docker", "WireGuard", "VictoriaMetrics", "CrowdSec"]
     summary: >
-      Plateforme auto-hébergée orientée exploitation : accès zéro-trust (WireGuard +
-      split-horizon DNS), défense CrowdSec/nftables, observabilité légère (VictoriaMetrics,
-      Grafana, Alertmanager), bot d'ops et backups chiffrés/rétention.
+      Homelab auto-hébergé full open source : serveur média, services web accessibles à
+      distance via VPN, DNS, reverse proxy (NPM) et tunnel SSH. Monitoring complet
+      (Grafana, Alertmanager, bot Discord) pour le suivi matériel, des services et des sauvegardes.
     disclaimer: "Usage strictement personnel / expérimental ; contenus limités à des médias personnels ou libres de droits."
   - name: "Squirly"
-    headline: "PWA local-first de suivi libéral avec licences Edge & webhooks Stripe"
+    headline: "Application web de gestion et suivi pour indépendants"
     logo: "squirly"
-    angle: "Produit, Local-First & Edge"
     stack: ["React", "TypeScript", "IndexedDB", "Cloudflare Workers", "Stripe"]
     summary: >
-      PWA local-first de suivi libéral (zéro donnée patient hébergée côté serveur, sync
-      Google Drive scope minimal, export Excel/PDF) couplée à un micro-service de licences
-      sur Cloudflare Workers + KV piloté par webhooks Stripe.
-    takeaway: "Isoler strictement la couche stockage et limiter le backend au strict nécessaire réduit la surface de conformité."
+      Application pensée pour fonctionner hors ligne et stocker les données en local sur
+      l'appareil (confidentialité par défaut). Intègre un système d'abonnements et de
+      licences automatisé via Stripe.
   - name: "CV-as-Code (m4tbc/cv)"
-    headline: "Vitrine DevOps & export PDF ATS pilotés par YAML et GitHub Actions"
+    headline: "Portfolio DevOps + CV piloté par YAML et GitHub Actions"
     logo: "cv"
-    angle: "CI/CD, GitHub Pages & reproductibilité"
     repo_url: "https://github.com/m4tbc/cv"
     repo_status: "public"
     stack: ["Python", "Jinja2", "YAML", "GitHub Actions", "GitHub Pages"]
-    summary: "Source unique cv.yaml compilée en site statique sobre et en vue imprimable ATS via GitHub Actions, sans framework front."
-    takeaway: "Séparer l'ordre de lecture écran (Portfolio-first) et l'ordre d'extraction ATS à l'impression sans dupliquer la donnée."
+    summary: >
+      Un seul fichier de données (YAML) mis à jour automatiquement via GitHub Actions pour
+      générer à la fois ce portfolio en ligne et un CV PDF propre, lisible par les outils
+      de recrutement (ATS).
 
 education:
   - title: "Licence Pro ASR (VAE)"

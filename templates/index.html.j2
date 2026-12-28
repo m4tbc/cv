@@ -105,7 +105,6 @@
       <div class="section-head">
         <div class="section-head__text">
           <h2 class="section-title">Portfolio</h2>
-          <p class="section-subtitle no-print">Outillage concret, architecture sobre et retours d'expérience orientés prod.</p>
         </div>
       </div>
 
@@ -114,7 +113,7 @@
         {% set proj_focus = proj.get('focus') or ['all', 'infra', 'devops'] %}
         {% set proj_tags = proj.get('stack') or proj.get('tags') or [] %}
         {% set proj_disclaimer = proj.get('disclaimer') or proj.get('legal_note') or '' %}
-        {% set has_details = proj.get('summary') or proj.get('takeaway') or proj_disclaimer or proj.get('problem') or proj.get('architecture') or proj.get('outcomes') %}
+        {% set has_details = proj.get('summary') or proj_disclaimer or proj.get('problem') or proj.get('architecture') or proj.get('outcomes') %}
         <article
           class="glass-card project-card{% if has_details %} expandable-card{% endif %}"
           data-focus-tags="{{ proj_focus | join(' ') }}"
@@ -202,13 +201,6 @@
                     <li>{{ item }}</li>
                     {% endfor %}
                   </ul>
-                </div>
-                {% endif %}
-
-                {% if proj.get('takeaway') %}
-                <div class="callout callout--accent">
-                  <strong>Enseignement clé</strong>
-                  <p>{{ proj.takeaway }}</p>
                 </div>
                 {% endif %}
 
