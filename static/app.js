@@ -1,0 +1,218 @@
+(() => {
+  "use strict";
+
+  /* ------------------------------------------------------------------------
+     1. Navigation active au scroll (IntersectionObserver)
+     ------------------------------------------------------------------------ */
+  const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
+  const sections = Array.from(document.querySelectorAll("[data-section]"));
+
+  if ("IntersectionObserver" in window && sections.length && navLinks.length) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        const id = visible.target.getAttribute("data-section");
+        navLinks.forEach((link) => {
+          link.classList.toggle("is-active", link.getAttribute("data-nav") === id);
+        });
+      },
+      { rootMargin: "-20% 0px -60% 0px", threshold: [0.1, 0.35, 0.6] }
+    );
+    sections.forEach((sec) => observer.observe(sec));
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Filtre de focus en direct (Complet / Infra / DevOps)
+     ------------------------------------------------------------------------ */
+  const focusButtons = Array.from(document.querySelectorAll("[data-focus-filter]"));
+  const focusCards = Array.from(document.querySelectorAll("[data-focus-tags]"));
+
+  function applyScreenFocus(focus) {
+    focusButtons.forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-focus-filter") === focus);
+    });
+    focusCards.forEach((card) => {
+      const tags = (card.getAttribute("data-focus-tags") || "").split(/\s+/);
+      const match = focus === "all" || tags.includes(focus);
+      card.classList.toggle("is-filtered-out", !match);
+    });
+    document.body.setAttribute("data-print-focus", focus);
+  }
+
+  focusButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyScreenFocus(btn.getAttribute("data-focus-filter") || "all");
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     3. Filtre rapide des compétences (mot-clé + catégorie)
+     ------------------------------------------------------------------------ */
+  const searchInput = document.getElementById("skill-search");
+  const catButtons = Array.from(document.querySelectorAll("[data-skill-cat]"));
+  const skillCards = Array.from(document.querySelectorAll("[data-skill-group]"));
+  const skillCounter = document.getElementById("skill-counter");
+  const skillsEmpty = document.getElementById("skills-empty");
+
+  let activeCategory = "all";
+
+  function filterSkills() {
+    const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+    let visibleGroups = 0;
+    let visibleItems = 0;
+    let totalItems = 0;
+
+    skillCards.forEach((card) => {
+      const groupId = card.getAttribute("data-skill-group");
+      const categoryMatch = activeCategory === "all" || groupId === activeCategory;
+      const items = Array.from(card.querySelectorAll("[data-skill-item]"));
+      totalItems += items.length;
+
+      let groupVisibleCount = 0;
+      items.forEach((item) => {
+        const text = item.getAttribute("data-skill-item") || "";
+        const itemMatch = categoryMatch && (!query || text.includes(query));
+        item.classList.toggle("is-filtered-out", !itemMatch);
+        if (itemMatch) {
+          groupVisibleCount += 1;
+          visibleItems += 1;
+        }
+      });
+
+      const showCard = groupVisibleCount > 0;
+      card.classList.toggle("is-filtered-out", !showCard);
+      if (showCard) visibleGroups += 1;
+    });
+
+    if (skillCounter) {
+      skillCounter.textContent = `${visibleItems}/${totalItems} compétences`;
+    }
+    if (skillsEmpty) {
+      skillsEmpty.hidden = visibleGroups > 0;
+    }
+  }
+
+  catButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCategory = btn.getAttribute("data-skill-cat") || "all";
+      catButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+      filterSkills();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener("input", filterSkills);
+  }
+  filterSkills();
+
+  /* ------------------------------------------------------------------------
+     4. Tiroir / Modal "Pipeline Export (PDF / ATS)"
+     ------------------------------------------------------------------------ */
+  const modal = document.getElementById("export-modal");
+  const openTriggers = Array.from(document.querySelectorAll("[data-open-export]"));
+  const closeTriggers = Array.from(document.querySelectorAll("[data-close-export]"));
+  const runExportBtn = document.getElementById("run-export-btn");
+  const ciLog = document.getElementById("ci-log");
+  const ciStatus = document.getElementById("ci-status");
+
+  let isRunningPipeline = false;
+
+  function openModal() {
+    if (!modal) return;
+    // Synchronise le radio focus avec le filtre courant à l'écran
+    const currentFocus = document.body.getAttribute("data-print-focus") || "all";
+    const radio = modal.querySelector(`input[name="export-focus"][value="${currentFocus}"]`);
+    if (radio) radio.checked = true;
+
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    if (runExportBtn) runExportBtn.focus();
+  }
+
+  function closeModal() {
+    if (!modal || isRunningPipeline) return;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  openTriggers.forEach((el) => el.addEventListener("click", openModal));
+  closeTriggers.forEach((el) => el.addEventListener("click", closeModal));
+
+  if (modal) {
+    modal.addEventListener("click", (ev) => {
+      if (ev.target === modal) closeModal();
+    });
+  }
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && modal && !modal.hidden) {
+      closeModal();
+    }
+  });
+
+  function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async function runExportPipeline() {
+    if (!modal || isRunningPipeline) return;
+
+    const focusInput = modal.querySelector('input[name="export-focus"]:checked');
+    const projectsInput = modal.querySelector('input[name="export-projects"]:checked');
+    const focus = focusInput ? focusInput.value : "all";
+    const includeProjects = projectsInput ? projectsInput.value : "yes";
+
+    const focusLabel =
+      focus === "infra"
+        ? "Infra & SysAdmin"
+        : focus === "devops"
+          ? "DevOps & IaC"
+          : "Complet";
+
+    isRunningPipeline = true;
+    if (runExportBtn) runExportBtn.disabled = true;
+    if (ciStatus) {
+      ciStatus.textContent = "running...";
+      ciStatus.className = "mono";
+    }
+
+    const lines = [];
+    const appendLine = (text) => {
+      lines.push(text);
+      if (ciLog) ciLog.textContent = lines.join("\n");
+    };
+
+    appendLine("[1/3] Parsing cv.yaml...");
+    await wait(240);
+    appendLine(
+      `[2/3] Applying filter profile (focus="${focusLabel}", projects=${includeProjects})...`
+    );
+
+    // Applique les filtres sur la vue imprimable (et cohérence DOM)
+    document.body.setAttribute("data-print-focus", focus);
+    document.body.setAttribute("data-print-projects", includeProjects);
+    applyScreenFocus(focus);
+
+    await wait(260);
+    appendLine("[3/3] Rendering ATS print view... ✓");
+    if (ciStatus) {
+      ciStatus.textContent = "passing ✓";
+      ciStatus.className = "mono text-ok";
+    }
+
+    await wait(220);
+    isRunningPipeline = false;
+    if (runExportBtn) runExportBtn.disabled = false;
+    modal.hidden = true;
+    document.body.style.overflow = "";
+
+    window.print();
+  }
+
+  if (runExportBtn) {
+    runExportBtn.addEventListener("click", runExportPipeline);
+  }
+})();

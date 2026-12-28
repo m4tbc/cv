@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{ cv.profile.name }} — {{ cv.profile.role }}. CV-as-Code orienté Infrastructure, DevOps et IaC.">
+  <title>{{ cv.profile.name }} — {{ cv.meta.app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body data-print-focus="all" data-print-projects="yes">
+
+  <!-- Barre de statut supérieure façon console d'administration DevOps -->
+  <header class="console-bar no-print" role="banner">
+    <div class="console-bar__left">
+      <span class="status-pill status-pill--ok" title="Statut du build et de disponibilité">
+        <span class="status-dot" aria-hidden="true"></span>
+        ONLINE
+      </span>
+      <span class="console-breadcrumb mono">
+        <strong>{{ cv.meta.app_name }}</strong>
+        <span class="sep">•</span>
+        <span>{{ cv.meta.env }}</span>
+        <span class="sep">•</span>
+        <span>build: <span class="text-ok">passing</span></span>
+        <span class="sep hide-sm">•</span>
+        <span class="hide-sm">target: {{ cv.meta.target }}</span>
+      </span>
+    </div>
+    <div class="console-bar__right">
+      <a class="bar-link mono" href="{{ cv.profile.github }}" target="_blank" rel="noopener noreferrer">
+        GitHub ↗
+      </a>
+      <button type="button" class="btn btn--primary btn--sm" data-open-export>
+        Export PDF / ATS
+      </button>
+    </div>
+  </header>
+
+  <div class="console-shell">
+    <!-- Navigation latérale (desktop) / barre compacte (mobile) -->
+    <aside class="sidebar no-print" aria-label="Navigation des sections">
+      <div class="sidebar__brand">
+        <div class="sidebar__name">{{ cv.profile.name }}</div>
+        <div class="sidebar__role">{{ cv.meta.target }}</div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <a href="#overview" class="nav-item is-active" data-nav="overview">
+          <span class="nav-idx mono">01</span>
+          <span>Overview</span>
+        </a>
+        <a href="#experiences" class="nav-item" data-nav="experiences">
+          <span class="nav-idx mono">02</span>
+          <span>Experiences</span>
+        </a>
+        <a href="#case-studies" class="nav-item" data-nav="case-studies">
+          <span class="nav-idx mono">03</span>
+          <span>Case Studies</span>
+        </a>
+        <a href="#stack" class="nav-item" data-nav="stack">
+          <span class="nav-idx mono">04</span>
+          <span>Stack</span>
+        </a>
+        <a href="#education" class="nav-item" data-nav="education">
+          <span class="nav-idx mono">05</span>
+          <span>Formation</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__actions">
+        <button type="button" class="btn btn--outline btn--full" data-open-export>
+          Pipeline Export PDF
+        </button>
+      </div>
+
+      <div class="sidebar__meta mono">
+        <div><span class="meta-k">source</span> <span class="meta-v">cv.yaml</span></div>
+        <div><span class="meta-k">commit</span> <span class="meta-v">{{ build.commit }}</span></div>
+        <div><span class="meta-k">built</span> <span class="meta-v">{{ build.timestamp_utc }}</span></div>
+      </div>
+    </aside>
+
+    <!-- Contenu principal -->
+    <main class="main-content" id="main">
+
+      <!-- En-tête ATS dédié à l'impression (visible uniquement en @media print) -->
+      <div class="print-header print-only">
+        <div class="print-header__top">
+          <div>
+            <h1 class="print-header__name">{{ cv.profile.name }}</h1>
+            <p class="print-header__role">{{ cv.profile.role }}</p>
+            <p class="print-header__subtitle">{{ cv.profile.subtitle }}</p>
+          </div>
+          <div class="print-header__contacts">
+            <div>{{ cv.profile.location }}</div>
+            <div>{{ cv.profile.email }}</div>
+            {% if cv.profile.get('phone') %}<div>{{ cv.profile.phone }}</div>{% endif %}
+            <div>{{ cv.profile.github }}</div>
+            {% if cv.profile.get('linkedin') %}<div>{{ cv.profile.linkedin }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 01 : OVERVIEW -->
+      <section id="overview" class="section" data-section="overview">
+        <div class="panel hero-panel">
+          <div class="panel__head no-print">
+            <span class="panel__tag mono">OVERVIEW // PROFILE</span>
+            <span class="status-badge status-badge--{{ cv.profile.get('availability_state', 'ok') }} mono">
+              <span class="status-dot" aria-hidden="true"></span>
+              {{ cv.profile.availability }}
+            </span>
+          </div>
+
+          <div class="hero-body">
+            <div class="hero-identity no-print">
+              <h1 class="hero-name">{{ cv.profile.name }}</h1>
+              <p class="hero-role">{{ cv.profile.role }}</p>
+              <p class="hero-subtitle">{{ cv.profile.subtitle }}</p>
+            </div>
+
+            <p class="hero-summary">{{ cv.profile.summary }}</p>
+
+            <div class="contact-strip no-print">
+              <span class="contact-chip">
+                <span class="contact-chip__k mono">LOC</span>
+                <span>{{ cv.profile.location }}</span>
+              </span>
+              <a class="contact-chip contact-chip--link" href="mailto:{{ cv.profile.email }}">
+                <span class="contact-chip__k mono">MAIL</span>
+                <span>{{ cv.profile.email }}</span>
+              </a>
+              <a class="contact-chip contact-chip--link" href="{{ cv.profile.github }}" target="_blank" rel="noopener noreferrer">
+                <span class="contact-chip__k mono">GIT</span>
+                <span>{{ cv.profile.github | replace('https://', '') }}</span>
+              </a>
+              {% if cv.profile.get('linkedin') %}
+              <a class="contact-chip contact-chip--link" href="{{ cv.profile.linkedin }}" target="_blank" rel="noopener noreferrer">
+                <span class="contact-chip__k mono">IN</span>
+                <span>LinkedIn ↗</span>
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        {% if cv.get('metrics') %}
+        <div class="metrics-grid no-print" aria-label="Indicateurs clés">
+          {% for metric in cv.metrics %}
+          <div class="metric-card">
+            <div class="metric-card__label mono">{{ metric.label }}</div>
+            <div class="metric-card__value metric-card__value--{{ metric.get('status', 'accent') }} mono">
+              {{ metric.value }}
+            </div>
+            <div class="metric-card__detail">{{ metric.detail }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- SECTION 02 : EXPÉRIENCES -->
+      <section id="experiences" class="section" data-section="experiences">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono no-print">SECTION // 02</span>
+            <h2 class="section-title">Expériences professionnelles</h2>
+          </div>
+
+          <div class="segmented-control no-print" role="group" aria-label="Filtrer les expériences par orientation">
+            <button type="button" class="seg-btn is-active" data-focus-filter="all">Complet</button>
+            <button type="button" class="seg-btn" data-focus-filter="infra">Infra &amp; SysAdmin</button>
+            <button type="button" class="seg-btn" data-focus-filter="devops">DevOps &amp; IaC</button>
+          </div>
+        </div>
+
+        <div class="stack-list">
+          {% for exp in cv.experiences %}
+          <article class="panel entry-card" data-focus-tags="{{ exp.focus | join(' ') }}">
+            <div class="entry-card__top">
+              <div>
+                <h3 class="entry-card__title">{{ exp.role }}</h3>
+                <div class="entry-card__org">
+                  {{ exp.company }}
+                  {% if exp.get('location') %}
+                  <span class="sep">•</span>
+                  <span>{{ exp.location }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              <span class="period-badge mono">{{ exp.period }}</span>
+            </div>
+
+            {% if exp.get('scope') %}
+            <p class="entry-card__scope">{{ exp.scope }}</p>
+            {% endif %}
+
+            {% if exp.get('impacts') %}
+            <ul class="impact-list">
+              {% for impact in exp.impacts %}
+              <li>{{ impact }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if exp.get('tags') %}
+            <div class="tag-row">
+              {% for tag in exp.tags %}
+              <span class="tag mono">{{ tag }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- SECTION 03 : ÉTUDES DE CAS / PROJETS -->
+      <section id="case-studies" class="section section--projects" data-section="case-studies">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono no-print">SECTION // 03</span>
+            <h2 class="section-title">Études de cas &amp; Projets techniques</h2>
+          </div>
+          <span class="section-note mono no-print">architecture • résilience • sécurité</span>
+        </div>
+
+        <div class="projects-grid">
+          {% for proj in cv.projects %}
+          <article class="panel project-card" data-focus-tags="{{ proj.focus | join(' ') }}">
+            <div class="panel__head">
+              <div class="project-card__heading">
+                <h3 class="project-card__title">{{ proj.name }}</h3>
+                <span class="project-card__tagline">{{ proj.tagline }}</span>
+              </div>
+              <span class="state-chip state-chip--{{ proj.get('status', 'active') }} mono">
+                {{ proj.get('status', 'active') }}
+              </span>
+            </div>
+
+            <div class="project-card__body">
+              <div class="project-block">
+                <div class="project-block__label mono">PROBLÈME</div>
+                <p>{{ proj.problem }}</p>
+              </div>
+              <div class="project-block">
+                <div class="project-block__label mono">ARCHITECTURE</div>
+                <p>{{ proj.architecture }}</p>
+              </div>
+              {% if proj.get('outcomes') %}
+              <div class="project-block">
+                <div class="project-block__label mono">IMPACTS &amp; ENSEIGNEMENTS</div>
+                <ul class="impact-list">
+                  {% for item in proj.outcomes %}
+                  <li>{{ item }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endif %}
+
+              {% if proj.get('legal_note') %}
+              <p class="legal-note">
+                <strong>Cadre :</strong> {{ proj.legal_note }}
+              </p>
+              {% endif %}
+
+              <div class="project-card__foot">
+                <div class="tag-row">
+                  {% for tag in proj.get('tags', []) %}
+                  <span class="tag mono">{{ tag }}</span>
+                  {% endfor %}
+                </div>
+                {% if proj.get('repo_url') %}
+                <a class="repo-link mono no-print" href="{{ proj.repo_url }}" target="_blank" rel="noopener noreferrer">
+                  Code / Profil ↗
+                </a>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- SECTION 04 : COMPÉTENCES / STACK -->
+      <section id="stack" class="section" data-section="stack">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono no-print">SECTION // 04</span>
+            <h2 class="section-title">Compétences &amp; Stack technique</h2>
+          </div>
+          <span class="skill-counter mono no-print" id="skill-counter"></span>
+        </div>
+
+        <!-- Barre de recherche et filtre par catégorie (masquée à l'impression) -->
+        <div class="filter-bar panel no-print">
+          <div class="filter-bar__search">
+            <label for="skill-search" class="sr-only">Filtrer les compétences</label>
+            <input
+              id="skill-search"
+              type="search"
+              class="search-input mono"
+              placeholder="Filtrer par mot-clé (ex. Docker, Linux, CrowdSec, Python, IaC…)"
+              autocomplete="off"
+            >
+          </div>
+          <div class="filter-pills" role="group" aria-label="Filtrer par catégorie de compétences">
+            <button type="button" class="pill-btn is-active" data-skill-cat="all">Toutes</button>
+            {% for group in cv.skills %}
+            <button type="button" class="pill-btn" data-skill-cat="{{ group.id }}">{{ group.category }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="skills-grid" id="skills-grid">
+          {% for group in cv.skills %}
+          <article class="panel skill-card" data-skill-group="{{ group.id }}">
+            <div class="skill-card__head">
+              <h3 class="skill-card__title">{{ group.category }}</h3>
+              {% if group.get('description') %}
+              <p class="skill-card__desc">{{ group.description }}</p>
+              {% endif %}
+            </div>
+            <div class="tag-row">
+              {% for item in group['items'] %}
+              <span class="tag tag--skill mono" data-skill-item="{{ item | lower }}">{{ item }}</span>
+              {% endfor %}
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+
+        <p class="empty-state mono no-print" id="skills-empty" hidden>
+          Aucune compétence ne correspond à ce filtre.
+        </p>
+      </section>
+
+      <!-- SECTION 05 : FORMATION & CERTIFICATIONS -->
+      <section id="education" class="section" data-section="education">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow mono no-print">SECTION // 05</span>
+            <h2 class="section-title">Formation &amp; Certifications</h2>
+          </div>
+        </div>
+
+        <div class="stack-list">
+          {% for edu in cv.education %}
+          <article class="panel edu-card">
+            <div class="entry-card__top">
+              <div>
+                <h3 class="entry-card__title">{{ edu.title }}</h3>
+                <div class="entry-card__org">{{ edu.institution }}</div>
+              </div>
+              <span class="period-badge mono">{{ edu.period }}</span>
+            </div>
+            {% if edu.get('details') %}
+            <p class="entry-card__scope">{{ edu.details }}</p>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <footer class="console-footer no-print">
+        <span class="mono">
+          {{ cv.meta.app_name }} • compilé depuis <code>cv.yaml</code> le {{ build.timestamp_utc }} ({{ build.commit }})
+        </span>
+        <button type="button" class="footer-link mono" data-open-export>
+          Générer la version PDF / ATS
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Tiroir / Modal interactif : Pipeline Export (PDF / ATS) -->
+  <div class="modal-backdrop no-print" id="export-modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+      <div class="modal-panel__head">
+        <div>
+          <div class="panel__tag mono">PIPELINE // EXPORT PDF &amp; ATS</div>
+          <h2 id="export-modal-title" class="modal-panel__title">Générer un CV imprimable</h2>
+        </div>
+        <button type="button" class="icon-btn mono" data-close-export aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="modal-panel__body">
+        <p class="modal-intro">
+          Choisissez l'angle adapté au poste. Le CV est automatiquement formaté sur fond blanc, sans éléments
+          d'interface, pour une lecture optimale par les recruteurs et les outils ATS.
+        </p>
+
+        <div class="form-group">
+          <span class="form-label mono">FOCUS DU PROFIL</span>
+          <div class="choice-row" role="radiogroup" aria-label="Focus du profil">
+            <label class="choice-chip">
+              <input type="radio" name="export-focus" value="all" checked>
+              <span>Complet</span>
+            </label>
+            <label class="choice-chip">
+              <input type="radio" name="export-focus" value="infra">
+              <span>Infra &amp; SysAdmin</span>
+            </label>
+            <label class="choice-chip">
+              <input type="radio" name="export-focus" value="devops">
+              <span>DevOps &amp; IaC</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label mono">INCLURE LES ÉTUDES DE CAS / PROJETS PERSO</span>
+          <div class="choice-row" role="radiogroup" aria-label="Inclure les projets personnels">
+            <label class="choice-chip">
+              <input type="radio" name="export-projects" value="yes" checked>
+              <span>Oui (recommandé)</span>
+            </label>
+            <label class="choice-chip">
+              <input type="radio" name="export-projects" value="no">
+              <span>Non (format synthétique)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="ci-terminal mono" aria-live="polite">
+          <div class="ci-terminal__head">
+            <span>github-actions / export-pdf.yml</span>
+            <span id="ci-status" class="text-muted">idle</span>
+          </div>
+          <pre class="ci-terminal__log" id="ci-log">$ ready — sélectionnez un profil puis lancez le build PDF.</pre>
+        </div>
+      </div>
+
+      <div class="modal-panel__foot">
+        <button type="button" class="btn btn--ghost" data-close-export>Annuler</button>
+        <button type="button" class="btn btn--primary" id="run-export-btn">
+          Run Build &amp; Export PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="static/app.js" defer></script>
+</body>
+</html>

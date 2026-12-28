@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Générateur statique CV-as-Code : cv.yaml + Jinja2 -> dist/."""
+
+from __future__ import annotations
+
+import argparse
+import http.server
+import os
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import yaml
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+ROOT_DIR = Path(__file__).resolve().parent
+DATA_FILE = ROOT_DIR / "cv.yaml"
+TEMPLATES_DIR = ROOT_DIR / "templates"
+STATIC_DIR = ROOT_DIR / "static"
+DIST_DIR = ROOT_DIR / "dist"
+
+
+def get_git_short_sha() -> str:
+    """Retourne le hash Git court courant si disponible, sinon 'local'."""
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=ROOT_DIR,
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=True,
+        )
+        sha = res.stdout.strip()
+        return sha or "local"
+    except Exception:
+        return "local"
+
+
+def load_cv_data(path: Path) -> dict:
+    if not path.exists():
+        raise FileNotFoundError(f"Fichier source introuvable : {path}")
+    with path.open("r", encoding="utf-8") as handle:
+        data = yaml.safe_load(handle)
+    if not isinstance(data, dict):
+        raise ValueError("cv.yaml doit contenir un objet YAML valide à la racine.")
+    required_keys = ("profile", "skills", "experiences", "projects", "education")
+    missing = [key for key in required_keys if key not in data]
+    if missing:
+        raise ValueError(f"Sections manquantes dans cv.yaml : {', '.join(missing)}")
+    return data
+
+
+def build_site(output_dir: Path = DIST_DIR) -> Path:
+    cv = load_cv_data(DATA_FILE)
+    now_utc = datetime.now(timezone.utc)
+    build_info = {
+        "timestamp_utc": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
+        "date_iso": now_utc.strftime("%Y-%m-%d"),
+        "year": now_utc.strftime("%Y"),
+        "commit": os.getenv("GITHUB_SHA", "")[:7] or get_git_short_sha(),
+    }
+
+    env = Environment(
+        loader=FileSystemLoader(str(TEMPLATES_DIR)),
+        autoescape=True,
+        trim_blocks=True,
+        lstrip_blocks=True,
+        undefined=StrictUndefined,
+    )
+    template = env.get_template("index.html.j2")
+    rendered_html = template.render(cv=cv, build=build_info)
+
+    if output_dir.exists():
+        shutil.rmtree(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    index_path = output_dir / "index.html"
+    index_path.write_text(rendered_html, encoding="utf-8")
+
+    if STATIC_DIR.exists():
+        shutil.copytree(STATIC_DIR, output_dir / "static")
+
+    # Désactive Jekyll sur GitHub Pages
+    (output_dir / ".nojekyll").write_text("", encoding="utf-8")
+    return index_path
+
+
+def serve_dist(port: int) -> None:
+    os.chdir(DIST_DIR)
+    handler = http.server.SimpleHTTPRequestHandler
+    with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as httpd:
+        print(f"Aperçu local : http://127.0.0.1:{port} (Ctrl+C pour arrêter)")
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\nServeur arrêté.")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Compile cv.yaml en site statique dans dist/.")
+    parser.add_argument(
+        "--serve",
+        action="store_true",
+        help="Lance un serveur HTTP local sur dist/ après la compilation.",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8000,
+        help="Port du serveur local avec --serve (défaut : 8000).",
+    )
+    args = parser.parse_args()
+
+    index_path = build_site()
+    print(f"Build OK -> {index_path}")
+    if args.serve:
+        serve_dist(args.port)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
