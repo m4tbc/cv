@@ -19,13 +19,13 @@
           link.classList.toggle("is-active", link.getAttribute("data-nav") === id);
         });
       },
-      { rootMargin: "-20% 0px -60% 0px", threshold: [0.1, 0.35, 0.6] }
+      { rootMargin: "-18% 0px -62% 0px", threshold: [0.1, 0.35, 0.6] }
     );
     sections.forEach((sec) => observer.observe(sec));
   }
 
   /* ------------------------------------------------------------------------
-     2. Filtre de focus en direct (Complet / Infra / DevOps)
+     2. Filtre de focus en direct (Complet / Infra & SysAdmin / DevOps & IaC)
      ------------------------------------------------------------------------ */
   const focusButtons = Array.from(document.querySelectorAll("[data-focus-filter]"));
   const focusCards = Array.from(document.querySelectorAll("[data-focus-tags]"));
@@ -49,7 +49,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     3. Filtre rapide des compétences (mot-clé + catégorie)
+     3. Recherche & filtre rapide des compétences
      ------------------------------------------------------------------------ */
   const searchInput = document.getElementById("skill-search");
   const catButtons = Array.from(document.querySelectorAll("[data-skill-cat]"));
@@ -88,7 +88,7 @@
     });
 
     if (skillCounter) {
-      skillCounter.textContent = `${visibleItems}/${totalItems} compétences`;
+      skillCounter.textContent = `${visibleItems} / ${totalItems}`;
     }
     if (skillsEmpty) {
       skillsEmpty.hidden = visibleGroups > 0;
@@ -109,7 +109,33 @@
   filterSkills();
 
   /* ------------------------------------------------------------------------
-     4. Tiroir / Modal "Pipeline Export (PDF / ATS)"
+     4. Dépliage automatique des <details> projets lors de l'impression PDF
+     ------------------------------------------------------------------------ */
+  const projectDetails = Array.from(document.querySelectorAll("details.project-details"));
+  let detailsOpenedForPrint = [];
+
+  function expandDetailsForPrint() {
+    detailsOpenedForPrint = [];
+    projectDetails.forEach((el) => {
+      if (!el.open) {
+        el.open = true;
+        detailsOpenedForPrint.push(el);
+      }
+    });
+  }
+
+  function restoreDetailsAfterPrint() {
+    detailsOpenedForPrint.forEach((el) => {
+      el.open = false;
+    });
+    detailsOpenedForPrint = [];
+  }
+
+  window.addEventListener("beforeprint", expandDetailsForPrint);
+  window.addEventListener("afterprint", restoreDetailsAfterPrint);
+
+  /* ------------------------------------------------------------------------
+     5. Modal "Export PDF / ATS" + micro-simulation CI/CD
      ------------------------------------------------------------------------ */
   const modal = document.getElementById("export-modal");
   const openTriggers = Array.from(document.querySelectorAll("[data-open-export]"));
@@ -122,7 +148,6 @@
 
   function openModal() {
     if (!modal) return;
-    // Synchronise le radio focus avec le filtre courant à l'écran
     const currentFocus = document.body.getAttribute("data-print-focus") || "all";
     const radio = modal.querySelector(`input[name="export-focus"][value="${currentFocus}"]`);
     if (radio) radio.checked = true;
@@ -175,8 +200,8 @@
     isRunningPipeline = true;
     if (runExportBtn) runExportBtn.disabled = true;
     if (ciStatus) {
-      ciStatus.textContent = "running...";
-      ciStatus.className = "mono";
+      ciStatus.textContent = "running…";
+      ciStatus.className = "ci-badge";
     }
 
     const lines = [];
@@ -186,29 +211,27 @@
     };
 
     appendLine("[1/3] Parsing cv.yaml...");
-    await wait(240);
-    appendLine(
-      `[2/3] Applying filter profile (focus="${focusLabel}", projects=${includeProjects})...`
-    );
+    await wait(220);
+    appendLine(`[2/3] Applying profile (focus="${focusLabel}", projects=${includeProjects})...`);
 
-    // Applique les filtres sur la vue imprimable (et cohérence DOM)
     document.body.setAttribute("data-print-focus", focus);
     document.body.setAttribute("data-print-projects", includeProjects);
     applyScreenFocus(focus);
 
-    await wait(260);
+    await wait(240);
     appendLine("[3/3] Rendering ATS print view... ✓");
     if (ciStatus) {
       ciStatus.textContent = "passing ✓";
-      ciStatus.className = "mono text-ok";
+      ciStatus.className = "ci-badge is-ok";
     }
 
-    await wait(220);
+    await wait(200);
     isRunningPipeline = false;
     if (runExportBtn) runExportBtn.disabled = false;
     modal.hidden = true;
     document.body.style.overflow = "";
 
+    expandDetailsForPrint();
     window.print();
   }
 
