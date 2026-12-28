@@ -1,206 +1,125 @@
-# Source de vérité unique du CV-as-Code
-# Remplacez les placeholders entre [CROCHETS] par vos informations réelles.
-
-meta:
-  app_name: "cv-as-code"
-  env: "prod"
-  target: "Infra / DevOps / IaC"
-  site_url: "https://m4tbc.github.io/cv"
-  repo_url: "https://github.com/m4tbc/cv"
-
 profile:
-  name: "[PRÉNOM NOM]"
-  role: "Ingénieur Systèmes & Infrastructure → DevOps / IaC"
-  subtitle: "Administration Systèmes Linux, Automatisation & Résilience — Approche IA-augmentée"
-  location: "[Ville / Région — Mobilité & Télétravail hybride]"
-  availability: "Disponible • Ouvert aux opportunités"
-  availability_state: "ok" # ok | warn
-  email: "[prenom.nom@exemple.fr]"
-  phone: "[+33 6 00 00 00 00]"
+  name: "Mathias Blondeau-Coulet"
+  headline: "Ingénieur Systèmes Cloud / DevOps — IaC, Fiabilité & Automatisation IA-augmentée"
+  location: "France • Full Remote"
+  availability: "À l'écoute d'opportunités ciblées"
+  contact_mode: "anonymous_form"
+  contact_form_url: "https://[endpoint-ou-formulaire-anonyme]"
   github: "https://github.com/m4tbc"
-  linkedin: "https://www.linkedin.com/in/[votre-profil]"
-  summary: >-
-    Issu de l'administration systèmes et de l'exploitation d'infrastructures critiques en contexte ESN/conseil,
-    j'oriente ma pratique vers le DevOps et l'Infrastructure-as-Code avec pragmatisme. Mon objectif :
-    fiabiliser la production, réduire le travail manuel répétitif grâce à l'automatisation et à l'orchestration
-    assistée par IA, tout en conservant une discipline stricte sur la sécurité, l'observabilité et la maîtrise
-    des risques.
+  linkedin: "https://www.linkedin.com/in/mathias-bl/"
+  summary: >
+    Ingénieur Systèmes Cloud & DevOps (10 ans d'expérience IT, dont 5 ans en MCO,
+    IaC et résolution d'incidents N2/N3 en production). Solide socle Linux/Windows,
+    réseaux, conteneurisation et supervision, complété par une pratique pragmatique
+    de l'automatisation et de l'orchestration IA pour accélérer l'outillage et la fiabilité.
 
 metrics:
-  - label: "Expérience Ops"
-    value: "[X]+ ans"
-    detail: "Exploitation, MCO & projets infra"
-    status: "ok"
-  - label: "Trajectoire cible"
-    value: "DevOps / IaC"
-    detail: "Linux, Docker, CI/CD, Observabilité"
-    status: "accent"
-  - label: "Approche"
-    value: "IA-augmentée"
-    detail: "Automatisation vérifiée & hygiène data"
-    status: "accent"
-  - label: "Statut"
-    value: "Disponible"
-    detail: "[Préavis / Disponibilité à préciser]"
-    status: "ok"
+  - label: "Expérience IT"
+    value: "10 ans"
+    context: "5 ans MCO / Cloud / IaC"
+  - label: "Mode"
+    value: "Full Remote"
+    context: "Équipes & projets FR / EN"
+  - label: "Hygiène LLM"
+    value: "RAM-only"
+    context: "llmanon (0 écriture disque)"
+  - label: "Format"
+    value: "CV-as-Code"
+    context: "YAML + GitHub Actions"
 
 skills:
-  - id: "os-infra"
-    category: "OS & Infra"
-    description: "Administration quotidienne, durcissement système et exploitation de services."
-    items:
-      - "Linux (Debian / Ubuntu / RHEL)"
-      - "Systemd & Journald"
-      - "Réseaux TCP/IP, DNS, VPN WireGuard"
-      - "Reverse Proxy (Nginx / NPM)"
-      - "Stockage, RAID, MergerFS & Permissions"
-      - "Virtualisation (VMware / Proxmox)"
-
-  - id: "iac-cicd"
-    category: "IaC & CI/CD"
-    description: "Conteneurisation reproductible, déploiements déclaratifs et pipelines automatisés."
-    items:
-      - "Docker & Docker Compose"
-      - "Git & GitHub Actions"
-      - "Terraform (bases & modules)"
-      - "Ansible (playbooks & durcissement)"
-      - "GitOps / Config-as-Code"
-      - "Pipelines CI/CD & artefacts statiques"
-
-  - id: "observability"
-    category: "Supervision & Résilience"
-    description: "Réduction du bruit d'alerting, métriques utiles et plans de reprise testés."
-    items:
-      - "VictoriaMetrics / Prometheus"
-      - "Grafana (dashboards provisionnés)"
-      - "Alertmanager (routing, inhibition, déduplication)"
-      - "Node Exporter, cAdvisor, Blackbox Exporter"
-      - "Sauvegardes chiffrées, rétention & tests PRA"
-      - "Runbooks & diagnostic post-incident"
-
-  - id: "security"
-    category: "Sécurité & Hygiène des données"
-    description: "Protection périmétrique, moindre privilège et confidentialité des échanges."
-    items:
-      - "CrowdSec IDS/IPS & nftables"
-      - "Durcissement SSH & TLS / Let's Encrypt"
-      - "Gestion des secrets (.env, permissions, RAM-only)"
-      - "Anonymisation de données / PII avant LLM"
-      - "Segmentation réseau & accès Zero-Trust VPN"
-      - "Audit logs & traçabilité des actions ops"
-
-  - id: "scripting-ai"
-    category: "Scripting & Orchestration IA"
-    description: "Outillage léger, connecteurs API et workflows d'exploitation assistés par IA."
-    items:
-      - "Python 3 (stdlib, APIs REST, automatisation)"
-      - "Bash / Shell POSIX"
-      - "YAML / JSON / Jinja2"
-      - "Webhooks & bots d'exploitation (ChatOps)"
-      - "Ingénierie de prompts & revue critique de code IA"
-      - "Documentation technique & transfert de compétences"
+  OS & Infra:
+    - "Linux (Debian, Ubuntu, RHEL/CentOS, ARM64)"
+    - "Windows Server (AD, DNS, DHCP, Exchange)"
+    - "Réseaux (TCP/IP, DNS, routage, Palo Alto, HP)"
+  Cloud, Conteneurs & IaC:
+    - "AWS (EC2, S3, RDS, IAM, CloudWatch, ECR)"
+    - "Kubernetes (TKGI), Docker, Rancher, Harbor"
+    - "Terraform, Ansible, VMware vSphere / NSX-T"
+  CI/CD & GitOps:
+    - "GitHub Actions, GitLab CI, Jenkins, Concourse CI"
+    - "Déploiements statiques & reproductibilité"
+  Supervision & Résilience:
+    - "Prometheus, VictoriaMetrics, Grafana, Alertmanager"
+    - "Datadog, Centreon, SCOM, PagerDuty, ServiceNow"
+    - "PRA/DRP, backups automatisés & rétention"
+  Sécurité & Orchestration IA:
+    - "Anonymisation / réhydratation en RAM (llmanon)"
+    - "WireGuard, split-horizon DNS, CrowdSec / nftables"
+    - "Python (stdlib, Jinja2, YAML), PowerShell, Bash"
 
 experiences:
-  - role: "Ingénieur Systèmes & Infrastructure (N2/N3)"
-    company: "[Nom de l'ESN / Cabinet de conseil] — Client [Secteur, ex. Industrie / Services]"
-    location: "[Ville / Hybride]"
-    period: "[2023 – Aujourd'hui]"
-    scope: "MCO, fiabilisation d'environnements Linux/Windows, automatisation des tâches récurrentes et accompagnement vers les pratiques DevOps."
+  - role: "Ingénieur Cloud / DevOps"
+    org: "Accenture (comptes stratégiques — secteurs anonymisés)"
+    period: "2022 – 2026"
     focus: ["all", "infra", "devops"]
-    impacts:
-      - "Standardisation de l'exploitation et rédaction de procédures reproductibles, réduisant le temps moyen de résolution (MTTR) sur les incidents récurrents."
-      - "Automatisation de contrôles de santé, sauvegardes et rapports d'exploitation via scripts Python et Bash (élimination des vérifications manuelles quotidiennes)."
-      - "Refonte des règles de supervision et d'alerting pour supprimer les faux positifs et concentrer les notifications sur les incidents à réel impact."
-      - "Participation à la conteneurisation d'outils internes et à la mise en place de déploiements versionnés sous Git."
-    tags: ["Linux", "Docker", "Python", "Bash", "Supervision", "Automatisation", "Git"]
-
+    summary: >
+      MCO d'infrastructures de production sur AWS et clusters Kubernetes en environnement
+      international (anglais quotidien), avec astreintes critiques 24/7.
+    highlights:
+      - "Automatisation IaC et configuration via Terraform et Ansible ; maintenance de pipelines (GitLab CI, Jenkins, Concourse CI)."
+      - "Supervision et diagnostic N2/N3 (Prometheus, Grafana, Datadog), coordination PRA/DRP et refonte documentaire / runbooks."
   - role: "Administrateur Systèmes & Réseaux"
-    company: "[Nom de l'ESN / Entreprise] — Mission [Secteur]"
-    location: "[Ville]"
-    period: "[2021 – 2023]"
-    scope: "Exploitation quotidienne d'infrastructures de production, gestion des incidents, patching sécurité et maintien en condition de sécurité (MCS)."
+    org: "INRAE"
+    period: "2020 – 2022"
     focus: ["all", "infra"]
-    impacts:
-      - "Administration de serveurs Linux, gestion des accès, certificats TLS, règles pare-feu et sauvegardes planifiées avec vérifications de restauration."
-      - "Conduite de mises à jour et migrations de services avec coupure maîtrisée et plan de retour arrière systématique."
-      - "Interface technique avec les équipes applicatives et les utilisateurs métiers pour qualifier les incidents et documenter les architectures."
-    tags: ["Linux", "Réseaux", "TLS", "Backups", "MCO/MCS", "Virtualisation"]
-
-  - role: "Technicien / Administrateur Infrastructure Junior"
-    company: "[Nom de l'entreprise]"
-    location: "[Ville]"
-    period: "[2019 – 2021]"
-    scope: "Support avancé, déploiement de postes et serveurs, gestion des identités et premiers scripts d'automatisation."
+    summary: >
+      Exploitation d'un parc hybride Linux (RedHat/CentOS) et Windows Server, services
+      réseau et supervision.
+    highlights:
+      - "Déploiement et MCO de services (LDAP, Bind9, DHCPd, Apache, AD/DNS/DHCP)."
+      - "Administration switchs HP, règles de sécurité, supervision Centreon et incidents N2/N3."
+  - role: "Administrateur Systèmes & Réseaux"
+    org: "APRR"
+    period: "2017 – 2019"
     focus: ["all", "infra"]
-    impacts:
-      - "Industrialisation de tâches répétitives d'administration et de diagnostic via scripts shell/PowerShell."
-      - "Mise en place d'une base de connaissances interne pour fiabiliser la passation entre équipes N1 et N2."
-    tags: ["Support N2", "Systèmes", "Scripting", "Documentation", "ITSM"]
+    summary: >
+      MCO et supervision d'infrastructures Windows Server et Hyper-V, automatisation
+      poste de travail.
+    highlights:
+      - "Supervision SCOM, support N1/N2 et déploiements automatisés via SCCM."
+      - "Rédaction de procédures d'exploitation et documentations techniques."
+  - role: "Combattant d'Infanterie"
+    org: "13e Bataillon de Chasseurs Alpins (Chambéry)"
+    period: "2012 – 2016"
+    focus: ["all", "infra"]
+    summary: "Rigueur opérationnelle, travail en équipe et gestion du stress en situation critique."
+    highlights:
+      - "Résilience, discipline d'exécution et communication claire sous contrainte."
 
 projects:
-  - id: "anonllm"
-    name: "AnonLLM / llmanon"
-    tagline: "Hygiène de données RAM-only pour prompts LLM"
-    status: "active"
-    focus: ["all", "devops", "infra"]
-    repo_url: "https://github.com/m4tbc"
-    problem: >-
-      L'utilisation d'assistants IA en contexte d'exploitation expose un risque de fuite d'informations sensibles
-      (adresses IP internes, noms d'hôtes, tokens, emails, identifiants clients) dans les prompts envoyés à des services tiers.
-    architecture: >-
-      Outil Python léger traitant les textes exclusivement en mémoire vive (RAM-only, zéro écriture disque de la table de correspondance) :
-      détection et substitution déterministe des entités sensibles avant envoi au LLM, puis réhydratation locale de la réponse.
-    outcomes:
-      - "Réduction concrète du risque d'exposition de PII et de topologie interne lors de l'usage quotidien de LLM."
-      - "Table de correspondance éphémère en RAM uniquement : aucune persistance involontaire de secrets sur disque."
-      - "Workflow rapide en ligne de commande, intégrable dans une pratique DevOps IA-augmentée responsable."
-    tags: ["Python", "Data Hygiene", "RAM-only", "Sécurité", "LLM Ops"]
-
-  - id: "dies-irae"
-    name: "Dies Irae"
-    tagline: "Infrastructure auto-hébergée de production sur Raspberry Pi 5"
-    status: "prod"
-    focus: ["all", "infra", "devops"]
-    repo_url: "https://github.com/m4tbc"
-    problem: >-
-      Concevoir et opérer dans la durée une infrastructure personnelle contrainte en ressources (ARM64, 8 Go RAM)
-      avec les standards d'une vraie production : isolation, observabilité fiable, sécurité périmétrique et sauvegardes automatisées.
-    architecture: >-
-      Stacks Docker Compose isolées derrière Nginx Proxy Manager (TLS + accès privé VPN WireGuard & authentification SSO),
-      supervision complète VictoriaMetrics + vmalert + Alertmanager (inhibition et notifications silencieuses Discord) + Grafana,
-      IDS/IPS CrowdSec couplé à nftables, sauvegardes automatisées avec politique de rétention et bot Discord ChatOps dédié au pilotage.
-    outcomes:
-      - "Alerting sans bruit : déduplication, règles d'inhibition et séparation stricte entre urgences critiques et événements silencieux."
-      - "Exploitation pilotable à distance (santé matérielle, statut conteneurs, backups temps réel, maintenances validées manuellement)."
-      - "Maîtrise fine de l'empreinte RAM/CPU et de la résilience (healthchecks, rotation des logs, limites mémoire par service)."
-    legal_note: >-
-      Projet strictement orienté ingénierie système, résilience et exploitation ; les services applicatifs hébergés
-      opèrent exclusivement sur des contenus personnels et fichiers libres de droits.
-    tags: ["Docker Compose", "VictoriaMetrics", "Alertmanager", "Grafana", "CrowdSec", "ChatOps", "WireGuard"]
-
-  - id: "squirly"
-    name: "Squirly"
-    tagline: "Conception d'un outil applicatif léger de bout en bout"
-    status: "case-study"
-    focus: ["all", "devops"]
-    repo_url: "https://github.com/m4tbc"
-    problem: >-
-      [Décrire en 1–2 phrases le besoin concret adressé par Squirly : ex. centraliser, structurer ou automatiser un flux métier/personnel dispersé sans lourdeur opérationnelle.]
-    architecture: >-
-      [Décrire brièvement l'architecture retenue : ex. backend léger, stockage simple, déploiement reproductible et interface épurée sans sur-ingénierie.]
-    outcomes:
-      - "Arbitrages pragmatiques entre simplicité de maintenance, coût d'hébergement minimal et évolutivité."
-      - "Mise en pratique du cycle complet : cadrage du problème, développement itératif, tests, packaging et exploitation."
-      - "Enseignement clé : privilégier des composants lisibles et observables plutôt que des frameworks surdimensionnés."
-    tags: ["Architecture", "Packaging", "Automatisation", "UX sobre", "Product Ops"]
+  - name: "AnonLLM / llmanon"
+    angle: "Hygiène de données & pragmatisme sécurité"
+    stack: ["Python", "Tkinter", "Regex", "RAM-only"]
+    summary: >
+      Utilitaire local en mémoire vive (zéro écriture disque) pour masquer clés privées,
+      DSN/URI, secrets, IP, emails et domaines avant prompt LLM, avec exclusions de session,
+      masquage manuel et réhydratation en un passage.
+    takeaway: "Les regex seules ne suffisent pas sur du code réel : garder un contrôle manuel et un garde-fou de relecture."
+  - name: "pl4tform (Homelab ARM64 / Ops)"
+    angle: "Architecture & SRE"
+    stack: ["Raspberry Pi 5", "Docker", "WireGuard", "VictoriaMetrics", "CrowdSec"]
+    summary: >
+      Plateforme auto-hébergée orientée exploitation : accès zéro-trust (WireGuard +
+      split-horizon DNS), défense CrowdSec/nftables, observabilité légère (VictoriaMetrics,
+      Grafana, Alertmanager), bot d'ops et backups chiffrés/rétention.
+    disclaimer: "Usage strictement personnel / expérimental ; contenus limités à des médias personnels ou libres de droits."
+  - name: "Squirly"
+    angle: "Produit, Local-First & Edge"
+    stack: ["React", "TypeScript", "IndexedDB", "Cloudflare Workers", "Stripe"]
+    summary: >
+      PWA local-first de suivi libéral (zéro donnée patient hébergée côté serveur, sync
+      Google Drive scope minimal, export Excel/PDF) couplée à un micro-service de licences
+      sur Cloudflare Workers + KV piloté par webhooks Stripe.
+    takeaway: "Isoler strictement la couche stockage et limiter le backend au strict nécessaire réduit la surface de conformité."
 
 education:
-  - title: "[Diplôme / Titre Professionnel — ex. Administrateur Systèmes, Réseaux & Sécurité (Bac+3/Bac+5)]"
-    institution: "[Établissement / Organisme]"
-    period: "[Année]"
-    details: "Spécialisation infrastructure Linux, réseaux, virtualisation et sécurité des systèmes."
-
-  - title: "[Certification ou formation continue — ex. Terraform / Docker / Linux LPIC / Cloud]"
-    institution: "[Organisme / Auto-formation validée par projets]"
-    period: "[Année / En cours]"
-    details: "Montée en compétence continue sur l'IaC, l'observabilité moderne et les workflows CI/CD."
+  - title: "Licence Pro ASR (VAE)"
+    org: "Enseignement supérieur"
+    year: "2025"
+  - title: "BTS SIO SISR"
+    org: "Enseignement supérieur"
+    year: "2019"
+  - title: "Titre Pro TAI"
+    org: "Formation professionnelle"
+    year: "2017"
