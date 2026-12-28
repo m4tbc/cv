@@ -216,9 +216,18 @@
       </div>
     </section>
 
-    <!-- 4. DESCRIPTION / PROFIL (accroche complète sans troncature au repos) -->
+    <!-- 4. SÉPARATEUR CV + DESCRIPTION / PROFIL (accroche complète sans troncature au repos) -->
     {% if cv.profile.get('summary') %}
     <section id="about" class="section about-section" data-section="about">
+      <div id="cv" class="cv-divider no-print">
+        <div class="section-head cv-divider__head">
+          <div class="section-head__text">
+            <h2 class="section-title">CV</h2>
+            <p class="section-subtitle">Parcours, compétences et formations.</p>
+          </div>
+        </div>
+      </div>
+
       <div class="glass-card about-card">
         <p class="about-summary">{{ cv.profile.summary }}</p>
       </div>
