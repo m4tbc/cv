@@ -114,6 +114,25 @@ def normalize_cv_data(raw: dict) -> dict:
             )
     cv["skills"] = normalized_skills
 
+    # 4. Projets / Portfolio : normalise repo_url et repo_status (public | private)
+    normalized_projects = []
+    for proj in cv.get("projects") or []:
+        if not isinstance(proj, dict):
+            continue
+        item = dict(proj)
+        repo_url = str(item.get("repo_url") or "").strip()
+        raw_status = str(item.get("repo_status") or "").strip().lower()
+        if raw_status in ("public", "private"):
+            repo_status = raw_status
+        elif repo_url:
+            repo_status = "public"
+        else:
+            repo_status = "private"
+        item["repo_url"] = repo_url
+        item["repo_status"] = repo_status
+        normalized_projects.append(item)
+    cv["projects"] = normalized_projects
+
     return cv
 
 

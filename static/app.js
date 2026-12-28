@@ -167,21 +167,34 @@
   filterSkills();
 
   /* ------------------------------------------------------------------------
-     5. Impression PDF / ATS : déplier tous les accordéons (Expériences + Projets)
+     5. Impression PDF / ATS : ordre ATS classique + dépliage des accordéons
      ------------------------------------------------------------------------ */
+  const mainContainer = document.getElementById("main");
+  const portfolioSection = document.getElementById("portfolio");
+  const experiencesSection = document.getElementById("experiences");
   const allAccordions = Array.from(
     document.querySelectorAll("details.exp-details, details.project-details")
   );
   let accordionsOpenedForPrint = [];
+  let expOriginalNextSibling = null;
+  let reorderedForPrint = false;
 
-  function expandAllForPrint() {
-    if (accordionsOpenedForPrint.length > 0) return;
-    allAccordions.forEach((el) => {
-      if (!el.open) {
-        el.open = true;
-        accordionsOpenedForPrint.push(el);
-      }
-    });
+  function prepareForPrint() {
+    // 1. Déplier tous les accordéons (Expériences + Portfolio)
+    if (accordionsOpenedForPrint.length === 0) {
+      allAccordions.forEach((el) => {
+        if (!el.open) {
+          el.open = true;
+          accordionsOpenedForPrint.push(el);
+        }
+      });
+    }
+    // 2. Ordre DOM ATS classique : En-tête -> Profil -> Expériences -> Portfolio -> Stack -> Formation
+    if (!reorderedForPrint && mainContainer && portfolioSection && experiencesSection) {
+      expOriginalNextSibling = experiencesSection.nextElementSibling;
+      mainContainer.insertBefore(experiencesSection, portfolioSection);
+      reorderedForPrint = true;
+    }
   }
 
   function restoreAfterPrint() {
@@ -189,10 +202,21 @@
       el.open = false;
     });
     accordionsOpenedForPrint = [];
+
+    if (reorderedForPrint && mainContainer && experiencesSection) {
+      if (expOriginalNextSibling && expOriginalNextSibling.parentNode === mainContainer) {
+        mainContainer.insertBefore(experiencesSection, expOriginalNextSibling);
+      } else {
+        mainContainer.appendChild(experiencesSection);
+      }
+      reorderedForPrint = false;
+      expOriginalNextSibling = null;
+    }
+
     syncToggleAllExpButton();
   }
 
-  window.addEventListener("beforeprint", expandAllForPrint);
+  window.addEventListener("beforeprint", prepareForPrint);
   window.addEventListener("afterprint", restoreAfterPrint);
 
   /* ------------------------------------------------------------------------
@@ -292,7 +316,7 @@
     modal.hidden = true;
     document.body.style.overflow = "";
 
-    expandAllForPrint();
+    prepareForPrint();
     window.print();
   }
 

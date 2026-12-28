@@ -816,7 +816,8 @@ a {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
 }
 
 .project-card__angle {
@@ -828,18 +829,31 @@ a {
 
 .repo-pill {
   flex-shrink: 0;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 500;
   color: var(--text-secondary);
-  padding: 0.22rem 0.65rem;
+  padding: 0.2rem 0.62rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
+  white-space: nowrap;
 }
 
-.repo-pill:hover {
-  color: var(--text);
-  border-color: var(--border-hover);
+.repo-pill--public {
+  color: #7dd3fc;
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.repo-pill--public:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.repo-pill--private {
+  color: var(--text-muted);
+  border-style: dashed;
+  background: transparent;
 }
 
 .project-card__summary {
@@ -1367,10 +1381,26 @@ a {
   }
 
   .page-container {
+    display: flex !important;
+    flex-direction: column !important;
     max-width: none !important;
     padding: 0 !important;
     margin: 0 !important;
     gap: 11pt !important;
+  }
+
+  /* Ordre ATS classique en impression (fallback CSS en plus du réordonnancement DOM) */
+  .print-header { order: 0; }
+  #overview { order: 1; }
+  #experiences { order: 2; }
+  #portfolio { order: 3; }
+  #stack { order: 4; }
+  #education { order: 5; }
+
+  .print-repo-url {
+    margin: 2pt 0 0 !important;
+    font-size: 8.2pt !important;
+    color: #374151 !important;
   }
 
   .hero-section {

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="{{ cv.profile.name }} — {{ cv.profile.headline }}. CV-as-Code orienté Infrastructure, DevOps et IaC.">
-  <title>{{ cv.profile.name }} — {{ cv.meta.app_name }}</title>
+  <meta name="description" content="{{ cv.profile.name }} — {{ cv.profile.headline }}. Portfolio technique & CV-as-Code Infrastructure / DevOps / IaC.">
+  <title>{{ cv.profile.name }} — Portfolio &amp; {{ cv.meta.app_name }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
 </head>
 <body data-print-focus="all" data-print-projects="yes">
 
-  <!-- Navbar supérieure flottante / sticky -->
+  <!-- Navbar supérieure flottante / sticky (Portfolio-first) -->
   <header class="nav-wrap no-print" role="banner">
     <div class="floating-nav">
       <a href="#overview" class="brand" aria-label="Retour en haut">
@@ -21,10 +21,9 @@
       </a>
 
       <nav class="nav-links" aria-label="Navigation principale">
-        <a href="#overview" class="nav-pill is-active" data-nav="overview">Profil</a>
-        <a href="#experiences" class="nav-pill" data-nav="experiences">Expériences</a>
-        <a href="#case-studies" class="nav-pill" data-nav="case-studies">Projets</a>
+        <a href="#portfolio" class="nav-pill is-active" data-nav="portfolio">Portfolio</a>
         <a href="#stack" class="nav-pill" data-nav="stack">Stack</a>
+        <a href="#experiences" class="nav-pill" data-nav="experiences">Expériences</a>
         <a href="#education" class="nav-pill" data-nav="education">Formation</a>
       </nav>
 
@@ -64,7 +63,7 @@
       </div>
     </div>
 
-    <!-- SECTION : PROFIL / HERO (compact & above-the-fold) -->
+    <!-- SECTION : HERO COMPACT -->
     <section id="overview" class="section hero-section" data-section="overview">
       <div class="hero-content">
         <div class="hero-meta no-print">
@@ -123,7 +122,7 @@
           {% endif %}
 
           <button type="button" class="action-pill action-pill--subtle" data-open-export>
-            Télécharger PDF / ATS
+            CV complet (PDF / ATS)
           </button>
         </div>
       </div>
@@ -144,93 +143,12 @@
       {% endif %}
     </section>
 
-    <!-- SECTION : EXPÉRIENCES (Timeline + Accordéons dépliables) -->
-    <section id="experiences" class="section" data-section="experiences">
+    <!-- SECTION 1 (ÉCRAN) : PORTFOLIO -->
+    <section id="portfolio" class="section section--projects" data-section="portfolio">
       <div class="section-head">
         <div class="section-head__text">
-          <h2 class="section-title">Expériences</h2>
-          <p class="section-subtitle no-print">Cliquez sur « Détails » pour afficher les réalisations clés.</p>
-        </div>
-
-        <div class="section-controls no-print">
-          <div class="segmented-pills" role="group" aria-label="Filtrer les expériences par orientation">
-            <button type="button" class="seg-pill is-active" data-focus-filter="all">Complet</button>
-            <button type="button" class="seg-pill" data-focus-filter="infra">Infra &amp; SysAdmin</button>
-            <button type="button" class="seg-pill" data-focus-filter="devops">DevOps &amp; IaC</button>
-          </div>
-          <button type="button" class="toggle-all-btn" id="toggle-all-exp" aria-pressed="false">
-            Tout déplier
-          </button>
-        </div>
-      </div>
-
-      <div class="timeline">
-        {% for exp in cv.experiences %}
-        {% set exp_focus = exp.get('focus') or ['all', 'infra', 'devops'] %}
-        {% set exp_org = exp.get('org') or exp.get('company') or '' %}
-        {% set exp_summary = exp.get('summary') or exp.get('scope') or '' %}
-        {% set exp_bullets = exp.get('highlights') or exp.get('impacts') or [] %}
-        <article class="timeline-item" data-focus-tags="{{ exp_focus | join(' ') }}">
-          <div class="timeline-marker no-print" aria-hidden="true"></div>
-          <div class="glass-card exp-card">
-            <div class="exp-card__head">
-              <div>
-                <h3 class="card-title">{{ exp.role }}</h3>
-                {% if exp_org or exp.get('location') %}
-                <p class="card-org">
-                  {{ exp_org }}
-                  {% if exp.get('location') %}
-                  <span class="dot-sep">·</span>
-                  <span>{{ exp.location }}</span>
-                  {% endif %}
-                </p>
-                {% endif %}
-              </div>
-              {% if exp.get('period') %}
-              <span class="date-pill mono">{{ exp.period }}</span>
-              {% endif %}
-            </div>
-
-            {% if exp_summary %}
-            <p class="card-summary exp-summary">{{ exp_summary }}</p>
-            {% endif %}
-
-            {% if exp.get('tags') %}
-            <div class="tag-list tag-list--compact">
-              {% for tag in exp.tags %}
-              <span class="tag mono">{{ tag }}</span>
-              {% endfor %}
-            </div>
-            {% endif %}
-
-            {% if exp_bullets %}
-            <details class="accordion exp-details"{% if loop.first %} open{% endif %}>
-              <summary class="accordion__toggle no-print">
-                <span class="toggle-label-closed">Détails ({{ exp_bullets | length }})</span>
-                <span class="toggle-label-open">Masquer les détails</span>
-                <span class="chevron" aria-hidden="true">⌄</span>
-              </summary>
-              <div class="accordion__body">
-                <ul class="bullet-list">
-                  {% for bullet in exp_bullets %}
-                  <li>{{ bullet }}</li>
-                  {% endfor %}
-                </ul>
-              </div>
-            </details>
-            {% endif %}
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-    </section>
-
-    <!-- SECTION : ÉTUDES DE CAS / PROJETS (Grille compacte + Détails dépliables) -->
-    <section id="case-studies" class="section section--projects" data-section="case-studies">
-      <div class="section-head">
-        <div class="section-head__text">
-          <h2 class="section-title">Études de cas &amp; Projets</h2>
-          <p class="section-subtitle no-print">Outillage concret, architecture sobre et retours d'expérience.</p>
+          <h2 class="section-title">Portfolio</h2>
+          <p class="section-subtitle no-print">Outillage concret, architecture sobre et retours d'expérience orientés prod.</p>
         </div>
       </div>
 
@@ -249,12 +167,20 @@
               <p class="project-card__angle">{{ proj_tagline }}</p>
               {% endif %}
             </div>
-            {% if proj.get('repo_url') %}
-            <a class="repo-pill no-print" href="{{ proj.repo_url }}" target="_blank" rel="noopener noreferrer">
-              Voir ↗
+            {% if proj.repo_status == 'public' and proj.repo_url %}
+            <a class="repo-pill repo-pill--public no-print" href="{{ proj.repo_url }}" target="_blank" rel="noopener noreferrer">
+              Repo GitHub ↗
             </a>
+            {% elif proj.repo_status == 'private' %}
+            <span class="repo-pill repo-pill--private no-print" title="Code source privé — architecture et enseignements synthétisés ci-dessous">
+              Synthèse (repo privé)
+            </span>
             {% endif %}
           </div>
+
+          {% if proj.repo_status == 'public' and proj.repo_url %}
+          <p class="print-repo-url print-only">Dépôt : {{ proj.repo_url }}</p>
+          {% endif %}
 
           {% if proj.get('summary') %}
           <p class="project-card__summary">{{ proj.summary }}</p>
@@ -271,7 +197,7 @@
           {% if has_details %}
           <details class="accordion project-details">
             <summary class="accordion__toggle no-print">
-              <span class="toggle-label-closed">Enseignements &amp; cadre</span>
+              <span class="toggle-label-closed">Architecture &amp; enseignements</span>
               <span class="toggle-label-open">Masquer</span>
               <span class="chevron" aria-hidden="true">⌄</span>
             </summary>
@@ -327,7 +253,7 @@
       </div>
     </section>
 
-    <!-- SECTION : STACK TECHNIQUE -->
+    <!-- SECTION 2 (ÉCRAN) : STACK TECHNIQUE -->
     <section id="stack" class="section" data-section="stack">
       <div class="section-head">
         <div class="section-head__text">
@@ -378,7 +304,88 @@
       </p>
     </section>
 
-    <!-- SECTION : FORMATION -->
+    <!-- SECTION 3 (ÉCRAN — 1RE EN PRINT ATS) : EXPÉRIENCES (CV secondaire, repliées par défaut) -->
+    <section id="experiences" class="section" data-section="experiences">
+      <div class="section-head">
+        <div class="section-head__text">
+          <h2 class="section-title">Expériences</h2>
+          <p class="section-subtitle no-print">Parcours détaillé (toutes les fiches sont incluses dans l'export PDF / ATS).</p>
+        </div>
+
+        <div class="section-controls no-print">
+          <div class="segmented-pills" role="group" aria-label="Filtrer les expériences par orientation">
+            <button type="button" class="seg-pill is-active" data-focus-filter="all">Complet</button>
+            <button type="button" class="seg-pill" data-focus-filter="infra">Infra &amp; SysAdmin</button>
+            <button type="button" class="seg-pill" data-focus-filter="devops">DevOps &amp; IaC</button>
+          </div>
+          <button type="button" class="toggle-all-btn" id="toggle-all-exp" aria-pressed="false">
+            Tout déplier
+          </button>
+        </div>
+      </div>
+
+      <div class="timeline">
+        {% for exp in cv.experiences %}
+        {% set exp_focus = exp.get('focus') or ['all', 'infra', 'devops'] %}
+        {% set exp_org = exp.get('org') or exp.get('company') or '' %}
+        {% set exp_summary = exp.get('summary') or exp.get('scope') or '' %}
+        {% set exp_bullets = exp.get('highlights') or exp.get('impacts') or [] %}
+        <article class="timeline-item" data-focus-tags="{{ exp_focus | join(' ') }}">
+          <div class="timeline-marker no-print" aria-hidden="true"></div>
+          <div class="glass-card exp-card">
+            <div class="exp-card__head">
+              <div>
+                <h3 class="card-title">{{ exp.role }}</h3>
+                {% if exp_org or exp.get('location') %}
+                <p class="card-org">
+                  {{ exp_org }}
+                  {% if exp.get('location') %}
+                  <span class="dot-sep">·</span>
+                  <span>{{ exp.location }}</span>
+                  {% endif %}
+                </p>
+                {% endif %}
+              </div>
+              {% if exp.get('period') %}
+              <span class="date-pill mono">{{ exp.period }}</span>
+              {% endif %}
+            </div>
+
+            {% if exp_summary %}
+            <p class="card-summary exp-summary">{{ exp_summary }}</p>
+            {% endif %}
+
+            {% if exp.get('tags') %}
+            <div class="tag-list tag-list--compact">
+              {% for tag in exp.tags %}
+              <span class="tag mono">{{ tag }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if exp_bullets %}
+            <details class="accordion exp-details">
+              <summary class="accordion__toggle no-print">
+                <span class="toggle-label-closed">Détails ({{ exp_bullets | length }})</span>
+                <span class="toggle-label-open">Masquer les détails</span>
+                <span class="chevron" aria-hidden="true">⌄</span>
+              </summary>
+              <div class="accordion__body">
+                <ul class="bullet-list">
+                  {% for bullet in exp_bullets %}
+                  <li>{{ bullet }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </details>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- SECTION 4 : FORMATION -->
     <section id="education" class="section" data-section="education">
       <div class="section-head">
         <div class="section-head__text">
@@ -411,7 +418,7 @@
         cv-as-code · build {{ build.commit }} · {{ build.timestamp_utc }}
       </span>
       <button type="button" class="footer-btn" data-open-export>
-        Exporter en PDF / ATS →
+        Exporter le CV complet (PDF / ATS) →
       </button>
     </footer>
   </main>
@@ -422,7 +429,7 @@
       <div class="modal-card__head">
         <div>
           <h2 id="export-modal-title" class="modal-card__title">Export PDF / ATS</h2>
-          <p class="modal-card__subtitle">Génère une version fond blanc épurée, 100 % lisible par les ATS.</p>
+          <p class="modal-card__subtitle">Ordre ATS classique (Expériences → Portfolio → Stack → Formation) sur fond blanc.</p>
         </div>
         <button type="button" class="close-btn" data-close-export aria-label="Fermer">✕</button>
       </div>
@@ -447,15 +454,15 @@
         </div>
 
         <div class="form-block">
-          <span class="form-label">Inclure les projets personnels</span>
-          <div class="choice-pills" role="radiogroup" aria-label="Inclure les projets personnels">
+          <span class="form-label">Inclure les projets du Portfolio</span>
+          <div class="choice-pills" role="radiogroup" aria-label="Inclure les projets du Portfolio">
             <label class="choice-pill">
               <input type="radio" name="export-projects" value="yes" checked>
               <span>Oui</span>
             </label>
             <label class="choice-pill">
               <input type="radio" name="export-projects" value="no">
-              <span>Non (format court)</span>
+              <span>Non (CV synthétique)</span>
             </label>
           </div>
         </div>
