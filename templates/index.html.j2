@@ -58,8 +58,8 @@
         </div>
         <div class="print-header__contacts">
           {% if cv.profile.get('location') %}<div>{{ cv.profile.location }}</div>{% endif %}
-          {% if cv.profile.get('linkedin') %}<div>{{ cv.profile.linkedin }}</div>{% endif %}
-          {% if cv.profile.get('github') %}<div>{{ cv.profile.github }}</div>{% endif %}
+          {% if cv.profile.get('linkedin') %}<div class="print-contact--linkedin">{{ cv.profile.linkedin }}</div>{% endif %}
+          {% if cv.profile.get('github') %}<div class="print-contact--github">{{ cv.profile.github }}</div>{% endif %}
           {% if cv.profile.contact_form_ready %}
           <div>Contact : {{ cv.profile.contact_form_url }}</div>
           {% endif %}

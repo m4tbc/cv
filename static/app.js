@@ -302,8 +302,29 @@
       const layout = document.body.getAttribute("data-print-layout") || "modern";
 
       if (layout === "modern") {
-        printModernGrid = document.createElement("div");
-        printModernGrid.className = "print-modern-grid";
+        const shell = document.createElement("table");
+        shell.className = "print-modern-shell";
+
+        const thead = document.createElement("thead");
+        const theadRow = document.createElement("tr");
+        const theadCell = document.createElement("td");
+        theadCell.className = "print-page-gap";
+        theadRow.appendChild(theadCell);
+        thead.appendChild(theadRow);
+
+        const tfoot = document.createElement("tfoot");
+        const tfootRow = document.createElement("tr");
+        const tfootCell = document.createElement("td");
+        tfootCell.className = "print-page-gap";
+        tfootRow.appendChild(tfootCell);
+        tfoot.appendChild(tfootRow);
+
+        const tbody = document.createElement("tbody");
+        const tbodyRow = document.createElement("tr");
+        const tbodyCell = document.createElement("td");
+
+        const grid = document.createElement("div");
+        grid.className = "print-modern-grid";
 
         const sidebar = document.createElement("aside");
         sidebar.className = "print-modern-sidebar";
@@ -319,8 +340,17 @@
           if (el) mainCol.appendChild(el);
         });
 
-        printModernGrid.appendChild(sidebar);
-        printModernGrid.appendChild(mainCol);
+        grid.appendChild(sidebar);
+        grid.appendChild(mainCol);
+        tbodyCell.appendChild(grid);
+        tbodyRow.appendChild(tbodyCell);
+        tbody.appendChild(tbodyRow);
+
+        shell.appendChild(thead);
+        shell.appendChild(tbody);
+        shell.appendChild(tfoot);
+
+        printModernGrid = shell;
         mainContainer.insertBefore(printModernGrid, mainContainer.firstChild);
       } else if (portfolioSection) {
         if (aboutSection) {
