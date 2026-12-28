@@ -41,7 +41,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg);
+  background-color: #060a0f;
   color: var(--text);
 }
 
@@ -49,15 +49,16 @@ body {
   margin: 0;
   min-height: 100vh;
   position: relative;
+  isolation: isolate;
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 1.6;
   color: var(--text);
-  background-color: #070b10;
+  background-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Fond atmosphérique profond façon Resend : faisceau diagonal doux + halo radial + micro-grille masquée */
+/* Fond atmosphérique profond façon Resend : faisceau diagonal doux + halos radiaux + micro-grille */
 body::before {
   content: "";
   position: fixed;
@@ -66,17 +67,17 @@ body::before {
   pointer-events: none;
   background-image:
     linear-gradient(
-      128deg,
-      transparent 12%,
-      rgba(56, 189, 248, 0.055) 38%,
-      rgba(99, 102, 241, 0.028) 54%,
-      transparent 78%
+      125deg,
+      transparent 10%,
+      rgba(56, 189, 248, 0.09) 35%,
+      rgba(99, 102, 241, 0.055) 52%,
+      transparent 75%
     ),
-    radial-gradient(ellipse 68% 42% at 24% -6%, rgba(56, 189, 248, 0.12), transparent 72%),
-    radial-gradient(ellipse 52% 36% at 86% 12%, rgba(56, 189, 248, 0.065), transparent 72%),
-    radial-gradient(ellipse 46% 32% at 50% 102%, rgba(56, 189, 248, 0.045), transparent 70%),
-    radial-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+    radial-gradient(ellipse 78% 48% at 26% -8%, rgba(56, 189, 248, 0.18), transparent 68%),
+    radial-gradient(ellipse 56% 42% at 88% 18%, rgba(99, 102, 241, 0.09), transparent 70%),
+    radial-gradient(ellipse 65% 40% at 50% 108%, rgba(56, 189, 248, 0.075), transparent 68%),
+    radial-gradient(rgba(148, 163, 184, 0.085) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 30px 30px;
 }
 
 a {
