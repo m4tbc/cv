@@ -12,7 +12,7 @@
 </head>
 <body data-print-focus="all" data-print-projects="yes">
 
-  <!-- Navbar supérieure flottante / sticky (Portfolio-first) -->
+  <!-- Navbar supérieure flottante / sticky (ordre écran) -->
   <header class="nav-wrap no-print" role="banner">
     <div class="floating-nav">
       <a href="#overview" class="brand" aria-label="Retour en haut">
@@ -22,9 +22,10 @@
 
       <nav class="nav-links" aria-label="Navigation principale">
         <a href="#portfolio" class="nav-pill is-active" data-nav="portfolio">Portfolio</a>
-        <a href="#stack" class="nav-pill" data-nav="stack">Stack</a>
         <a href="#experiences" class="nav-pill" data-nav="experiences">Expériences</a>
-        <a href="#education" class="nav-pill" data-nav="education">Formation</a>
+        <a href="#stack" class="nav-pill" data-nav="stack">Stack</a>
+        <a href="#diplomas" class="nav-pill" data-nav="diplomas">Diplômes</a>
+        <a href="#trainings" class="nav-pill" data-nav="trainings">Formations</a>
       </nav>
 
       <div class="nav-actions">
@@ -63,10 +64,10 @@
       </div>
     </div>
 
-    <!-- SECTION : HERO ÉPURÉ -->
-    <section id="overview" class="section hero-section" data-section="overview">
+    <!-- 1 & 2. NOM + TITRE (Hero ultra-direct, Portfolio immédiatement visible dessous) -->
+    <section id="overview" class="section hero-section no-print" data-section="overview">
       <div class="hero-content">
-        <div class="hero-meta no-print">
+        <div class="hero-meta">
           {% if cv.profile.get('availability') %}
           <span class="status-pill status-pill--{{ cv.profile.get('availability_state', 'ok') }}">
             <span class="status-dot" aria-hidden="true"></span>
@@ -78,21 +79,12 @@
           {% endif %}
         </div>
 
-        <div class="hero-identity no-print">
+        <div class="hero-identity">
           <h1 class="hero-name">{{ cv.profile.name }}</h1>
           <p class="hero-headline">{{ cv.profile.headline }}</p>
         </div>
 
-        {% if cv.profile.get('summary') %}
-        <div class="hero-summary-wrap">
-          <p class="hero-summary is-clamped" id="hero-summary">{{ cv.profile.summary }}</p>
-          <button type="button" class="inline-expand no-print" id="hero-summary-toggle" aria-expanded="false" hidden>
-            Lire la suite
-          </button>
-        </div>
-        {% endif %}
-
-        <div class="hero-actions no-print">
+        <div class="hero-actions">
           {% if cv.profile.get('linkedin') %}
           <a class="action-pill action-pill--accent" href="{{ cv.profile.linkedin }}" target="_blank" rel="noopener noreferrer">
             LinkedIn ↗
@@ -128,7 +120,7 @@
       </div>
     </section>
 
-    <!-- SECTION 1 (ÉCRAN) : PORTFOLIO (hover temporisé + clic carte pour épingler) -->
+    <!-- 3. PORTFOLIO (4 cartes en grille 2x2) -->
     <section id="portfolio" class="section section--projects" data-section="portfolio">
       <div class="section-head">
         <div class="section-head__text">
@@ -255,58 +247,16 @@
       </div>
     </section>
 
-    <!-- SECTION 2 (ÉCRAN) : STACK TECHNIQUE -->
-    <section id="stack" class="section" data-section="stack">
-      <div class="section-head">
-        <div class="section-head__text">
-          <h2 class="section-title">Stack technique</h2>
-          <p class="section-subtitle no-print">Outils pratiqués en production et sur projets techniques.</p>
-        </div>
-        <span class="skill-counter mono no-print" id="skill-counter"></span>
+    <!-- 4. DESCRIPTION / PROFIL (accroche complète sans troncature au repos) -->
+    {% if cv.profile.get('summary') %}
+    <section id="about" class="section about-section" data-section="about">
+      <div class="glass-card about-card">
+        <p class="about-summary">{{ cv.profile.summary }}</p>
       </div>
-
-      <div class="stack-controls no-print">
-        <div class="search-wrap">
-          <label for="skill-search" class="sr-only">Rechercher une compétence</label>
-          <input
-            id="skill-search"
-            type="search"
-            class="search-input"
-            placeholder="Rechercher une techno (AWS, Docker, Terraform, Linux, CrowdSec…)"
-            autocomplete="off"
-          >
-        </div>
-
-        <div class="filter-pills" role="group" aria-label="Filtrer par catégorie">
-          <button type="button" class="pill-filter is-active" data-skill-cat="all">Toutes</button>
-          {% for group in cv.skills %}
-          <button type="button" class="pill-filter" data-skill-cat="{{ group.id }}">{{ group.category }}</button>
-          {% endfor %}
-        </div>
-      </div>
-
-      <div class="skills-grid" id="skills-grid">
-        {% for group in cv.skills %}
-        <article class="glass-card skill-card" data-skill-group="{{ group.id }}">
-          <h3 class="skill-card__title">{{ group.category }}</h3>
-          {% if group.get('description') %}
-          <p class="skill-card__desc">{{ group.description }}</p>
-          {% endif %}
-          <div class="tag-list">
-            {% for item in group['items'] %}
-            <span class="tag tag--skill tag--accent mono" data-skill-item="{{ item | lower }}">{{ item }}</span>
-            {% endfor %}
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-
-      <p class="empty-state no-print" id="skills-empty" hidden>
-        Aucune compétence ne correspond à cette recherche.
-      </p>
     </section>
+    {% endif %}
 
-    <!-- SECTION 3 (ÉCRAN — 1RE EN PRINT ATS) : EXPÉRIENCES (hover temporisé + clic carte) -->
+    <!-- 5. EXPÉRIENCES (hover fluide + clic-pin, détails enrichis) -->
     <section id="experiences" class="section" data-section="experiences">
       <div class="section-head">
         <div class="section-head__text">
@@ -403,11 +353,62 @@
       </div>
     </section>
 
-    <!-- SECTION 4 : FORMATION (avec liens officiels RNCP) -->
-    <section id="education" class="section" data-section="education">
+    <!-- 6. STACK TECHNIQUE (champ de recherche + filtres) -->
+    <section id="stack" class="section" data-section="stack">
       <div class="section-head">
         <div class="section-head__text">
-          <h2 class="section-title">Formation</h2>
+          <h2 class="section-title">Stack technique</h2>
+          <p class="section-subtitle no-print">Outils pratiqués en production et sur projets techniques.</p>
+        </div>
+        <span class="skill-counter mono no-print" id="skill-counter"></span>
+      </div>
+
+      <div class="stack-controls no-print">
+        <div class="search-wrap">
+          <label for="skill-search" class="sr-only">Rechercher une compétence</label>
+          <input
+            id="skill-search"
+            type="search"
+            class="search-input"
+            placeholder="Rechercher une techno (AWS, Docker, Terraform, Linux, CrowdSec…)"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="Filtrer par catégorie">
+          <button type="button" class="pill-filter is-active" data-skill-cat="all">Toutes</button>
+          {% for group in cv.skills %}
+          <button type="button" class="pill-filter" data-skill-cat="{{ group.id }}">{{ group.category }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="skills-grid" id="skills-grid">
+        {% for group in cv.skills %}
+        <article class="glass-card skill-card" data-skill-group="{{ group.id }}">
+          <h3 class="skill-card__title">{{ group.category }}</h3>
+          {% if group.get('description') %}
+          <p class="skill-card__desc">{{ group.description }}</p>
+          {% endif %}
+          <div class="tag-list">
+            {% for item in group['items'] %}
+            <span class="tag tag--skill tag--accent mono" data-skill-item="{{ item | lower }}">{{ item }}</span>
+            {% endfor %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      <p class="empty-state no-print" id="skills-empty" hidden>
+        Aucune compétence ne correspond à cette recherche.
+      </p>
+    </section>
+
+    <!-- 7. DIPLÔMES (cartes + liens officiels RNCP) -->
+    <section id="diplomas" class="section" data-section="diplomas">
+      <div class="section-head">
+        <div class="section-head__text">
+          <h2 class="section-title">Diplômes</h2>
         </div>
       </div>
 
@@ -444,6 +445,29 @@
       </div>
     </section>
 
+    <!-- 8. FORMATIONS (formations continues) -->
+    {% if cv.get('trainings') %}
+    <section id="trainings" class="section" data-section="trainings">
+      <div class="section-head">
+        <div class="section-head__text">
+          <h2 class="section-title">Formations</h2>
+          <p class="section-subtitle no-print">Formations continues Cloud, IaC, CI/CD et réseau.</p>
+        </div>
+      </div>
+
+      <div class="trainings-grid">
+        {% for training in cv.trainings %}
+        <article class="glass-card training-card">
+          <h3 class="training-card__title">{{ training.title }}</h3>
+          {% if training.get('year') %}
+          <span class="date-pill mono">{{ training.year }}</span>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
     <footer class="site-footer no-print">
       <span class="footer-meta mono">
         cv-as-code · build {{ build.commit }} · {{ build.timestamp_utc }}
@@ -460,7 +484,7 @@
       <div class="modal-card__head">
         <div>
           <h2 id="export-modal-title" class="modal-card__title">Export PDF / ATS</h2>
-          <p class="modal-card__subtitle">Ordre ATS classique (Expériences → Portfolio → Stack → Formation) sur fond blanc.</p>
+          <p class="modal-card__subtitle">Ordre ATS classique (Profil → Expériences → Portfolio → Stack → Diplômes → Formations).</p>
         </div>
         <button type="button" class="close-btn" data-close-export aria-label="Fermer">✕</button>
       </div>

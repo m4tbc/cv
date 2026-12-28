@@ -25,30 +25,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     2. Hero : bouton discret "Lire la suite" si l'accroche dépasse 2 lignes
-     ------------------------------------------------------------------------ */
-  const heroSummary = document.getElementById("hero-summary");
-  const heroSummaryToggle = document.getElementById("hero-summary-toggle");
-
-  function syncHeroSummaryToggle() {
-    if (!heroSummary || !heroSummaryToggle) return;
-    if (!heroSummary.classList.contains("is-clamped")) return;
-    const isOverflowing = heroSummary.scrollHeight > heroSummary.clientHeight + 2;
-    heroSummaryToggle.hidden = !isOverflowing;
-  }
-
-  if (heroSummary && heroSummaryToggle) {
-    syncHeroSummaryToggle();
-    window.addEventListener("resize", syncHeroSummaryToggle);
-    heroSummaryToggle.addEventListener("click", () => {
-      const clamped = heroSummary.classList.toggle("is-clamped");
-      heroSummaryToggle.textContent = clamped ? "Lire la suite" : "Réduire";
-      heroSummaryToggle.setAttribute("aria-expanded", String(!clamped));
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     3. Cartes dépliables unifiées (Portfolio & Expériences)
+     2. Cartes dépliables unifiées (Portfolio & Expériences)
         - Survol temporisé & fluide sur desktop (280 ms ouverture / 240 ms grâce)
         - Clic n'importe où sur la carte (hors liens) pour épingler / désépingler
         - Clavier (Entrée / Espace) et tactile prioritaires
@@ -296,13 +273,15 @@
 
   /* ------------------------------------------------------------------------
      6. Impression PDF / ATS : ordre ATS classique + dépliage complet
+        Ordre écran : Hero -> Portfolio -> Description -> Expériences -> Stack -> Diplômes -> Formations
+        Ordre ATS   : En-tête -> Description -> Expériences -> Portfolio -> Stack -> Diplômes -> Formations
      ------------------------------------------------------------------------ */
   const mainContainer = document.getElementById("main");
   const portfolioSection = document.getElementById("portfolio");
+  const aboutSection = document.getElementById("about");
   const experiencesSection = document.getElementById("experiences");
   let cardsExpandedForPrint = [];
-  let expOriginalNextSibling = null;
-  let reorderedForPrint = false;
+  let savedMainOrder = null;
 
   function prepareForPrint() {
     if (cardsExpandedForPrint.length === 0) {
@@ -313,10 +292,14 @@
         }
       });
     }
-    if (!reorderedForPrint && mainContainer && portfolioSection && experiencesSection) {
-      expOriginalNextSibling = experiencesSection.nextElementSibling;
-      mainContainer.insertBefore(experiencesSection, portfolioSection);
-      reorderedForPrint = true;
+    if (!savedMainOrder && mainContainer && portfolioSection) {
+      savedMainOrder = Array.from(mainContainer.children);
+      if (aboutSection) {
+        mainContainer.insertBefore(aboutSection, portfolioSection);
+      }
+      if (experiencesSection) {
+        mainContainer.insertBefore(experiencesSection, portfolioSection);
+      }
     }
   }
 
@@ -327,14 +310,13 @@
     });
     cardsExpandedForPrint = [];
 
-    if (reorderedForPrint && mainContainer && experiencesSection) {
-      if (expOriginalNextSibling && expOriginalNextSibling.parentNode === mainContainer) {
-        mainContainer.insertBefore(experiencesSection, expOriginalNextSibling);
-      } else {
-        mainContainer.appendChild(experiencesSection);
-      }
-      reorderedForPrint = false;
-      expOriginalNextSibling = null;
+    if (savedMainOrder && mainContainer) {
+      savedMainOrder.forEach((node) => {
+        if (node.parentNode === mainContainer) {
+          mainContainer.appendChild(node);
+        }
+      });
+      savedMainOrder = null;
     }
 
     syncToggleAllExpButton();

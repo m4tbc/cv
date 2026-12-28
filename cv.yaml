@@ -45,8 +45,15 @@ experiences:
       MCO d'infrastructures de production sur AWS et clusters Kubernetes en environnement
       international (anglais quotidien), avec astreintes critiques 24/7.
     highlights:
-      - "Automatisation IaC et configuration via Terraform et Ansible ; maintenance de pipelines (GitLab CI, Jenkins, Concourse CI)."
-      - "Supervision et diagnostic N2/N3 (Prometheus, Grafana, Datadog), coordination PRA/DRP et refonte documentaire / runbooks."
+      - "Maintien en conditions opérationnelles d’infrastructures de production hébergées sur AWS pour des comptes stratégiques (santé publique, énergie, transport aérien international)."
+      - "Automatisation des déploiements d'infrastructure (IaC) via Terraform et gestion des configurations avec Ansible."
+      - "Déploiement et maintenance de pipelines CI/CD via GitLab, Jenkins, Concourse CI et Ops Manager."
+      - "Administration de clusters Kubernetes en production (haute disponibilité et forte charge)."
+      - "Monitoring (performances, disponibilité et sécurité) via Prometheus, Grafana et Datadog."
+      - "Analyse approfondie, diagnostic et résolution d’incidents complexes N2/N3 ; prise en charge d'astreintes critiques 24/7."
+      - "Collaboration quotidienne en anglais au sein d'équipes et de projets internationaux."
+      - "Refonte globale d’une arborescence Confluence et rédaction complète de runbooks d'exploitation technique."
+      - "Pilotage opérationnel, maintien de la plateforme et coordination d'un plan de reprise d'activité (PRA / DRP)."
   - role: "Administrateur Systèmes & Réseaux"
     org: "INRAE"
     org_logo: "inrae"
@@ -57,8 +64,10 @@ experiences:
       Exploitation d'un parc hybride Linux (RedHat/CentOS) et Windows Server, services
       réseau et supervision.
     highlights:
-      - "Déploiement et MCO de services (LDAP, Bind9, DHCPd, Apache, AD/DNS/DHCP)."
-      - "Administration switchs HP, règles de sécurité, supervision Centreon et incidents N2/N3."
+      - "Maintien en condition opérationnelle d'un parc de serveurs hybrides Linux (RedHat, CentOS) et Windows Server."
+      - "Installation, configuration et mise en production de nouveaux serveurs Linux (LDAP, Bind9, DHCPd, Apache)."
+      - "Administration, configuration et mise en service d'équipements réseaux (switchs HP) et gestion des règles de sécurité."
+      - "Supervision de l'infrastructure via Centreon, traitement des incidents N2/N3 et rédaction de documentations techniques."
   - role: "Administrateur Systèmes & Réseaux"
     org: "APRR"
     org_logo: "aprr"
@@ -69,8 +78,9 @@ experiences:
       MCO et supervision d'infrastructures Windows Server et Hyper-V, automatisation
       poste de travail.
     highlights:
-      - "Supervision SCOM, support N1/N2 et déploiements automatisés via SCCM."
-      - "Rédaction de procédures d'exploitation et documentations techniques."
+      - "Maintien en condition opérationnelle, supervision (SCOM) et support N1/N2 d'un parc serveurs Windows et Hyper-V."
+      - "Préparation et déploiement automatisé de postes de travail via SCCM."
+      - "Rédaction de procédures d'exploitation et de documentations techniques."
   - role: "Combattant d'Infanterie"
     org: "13e Bataillon de Chasseurs Alpins (Chambéry)"
     org_logo: "armee-de-terre"
@@ -79,7 +89,7 @@ experiences:
     focus: ["all", "infra"]
     summary: "Rigueur opérationnelle, travail en équipe et gestion du stress en situation critique."
     highlights:
-      - "Résilience, discipline d'exécution et communication claire sous contrainte."
+      - "Rigueur opérationnelle, discipline d'exécution, gestion du stress en situation critique et travail en équipe."
 
 projects:
   - name: "AnonLLM / llmanon"
@@ -135,3 +145,13 @@ education:
     org: "Formation professionnelle"
     year: "2017"
     url: "https://www.francecompetences.fr/recherche/rncp/37681/"
+
+trainings:
+  - title: "GitLab CI/CD : Gestion des sources et Intégration continue avec GitLab"
+    year: "2024"
+  - title: "AWS : Notions Essentielles sur le Cloud d’Amazon Web Services"
+    year: "2024"
+  - title: "Automatiser la gestion de serveurs avec Ansible"
+    year: "2024"
+  - title: "VMware NSX-T Data Center: Troubleshooting and Operations"
+    year: "2022"
