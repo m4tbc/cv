@@ -48,42 +48,147 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Filtre de focus + bouton "Tout déplier / Tout replier" (Expériences)
+     3. Cartes dépliables unifiées (Portfolio & Expériences)
+        - Survol temporisé & fluide sur desktop (280 ms ouverture / 240 ms grâce)
+        - Clic n'importe où sur la carte (hors liens) pour épingler / désépingler
+        - Clavier (Entrée / Espace) et tactile prioritaires
      ------------------------------------------------------------------------ */
-  const focusButtons = Array.from(document.querySelectorAll("[data-focus-filter]"));
-  const focusCards = Array.from(document.querySelectorAll("[data-focus-tags]"));
-  const expDetails = Array.from(document.querySelectorAll("details.exp-details"));
+  const canHover =
+    window.matchMedia &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const HOVER_OPEN_DELAY = 280;
+  const HOVER_CLOSE_DELAY = 240;
+
+  const expandableCards = Array.from(document.querySelectorAll("[data-expandable-card]"));
+  const expCards = expandableCards.filter(
+    (card) => card.getAttribute("data-expandable-card") === "experience"
+  );
   const toggleAllExpBtn = document.getElementById("toggle-all-exp");
 
-  function getVisibleExpDetails() {
-    return expDetails.filter((el) => {
-      const item = el.closest(".timeline-item");
+  function setCardState(card, expanded, pinned) {
+    card.setAttribute("data-expanded", String(expanded));
+    card.setAttribute("aria-expanded", String(expanded));
+    if (typeof pinned === "boolean") {
+      card.setAttribute("data-pinned", String(pinned));
+    }
+    const drawer = card.querySelector(".card-drawer");
+    if (drawer) {
+      drawer.setAttribute("aria-hidden", String(!expanded));
+    }
+  }
+
+  function getVisibleExpCards() {
+    return expCards.filter((card) => {
+      const item = card.closest(".timeline-item");
       return !item || !item.classList.contains("is-filtered-out");
     });
   }
 
   function syncToggleAllExpButton() {
     if (!toggleAllExpBtn) return;
-    const visible = getVisibleExpDetails();
-    const allOpen = visible.length > 0 && visible.every((el) => el.open);
+    const visible = getVisibleExpCards();
+    const allOpen =
+      visible.length > 0 &&
+      visible.every((card) => card.getAttribute("data-pinned") === "true");
     toggleAllExpBtn.textContent = allOpen ? "Tout replier" : "Tout déplier";
     toggleAllExpBtn.setAttribute("aria-pressed", String(allOpen));
   }
 
+  expandableCards.forEach((card) => {
+    let openTimer = null;
+    let closeTimer = null;
+
+    const clearTimers = () => {
+      if (openTimer) {
+        window.clearTimeout(openTimer);
+        openTimer = null;
+      }
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+    };
+
+    const togglePin = () => {
+      clearTimers();
+      const isPinned = card.getAttribute("data-pinned") === "true";
+      if (isPinned) {
+        setCardState(card, false, false);
+      } else {
+        setCardState(card, true, true);
+      }
+      syncToggleAllExpButton();
+    };
+
+    if (canHover) {
+      card.addEventListener("mouseenter", () => {
+        if (closeTimer) {
+          window.clearTimeout(closeTimer);
+          closeTimer = null;
+        }
+        if (
+          card.getAttribute("data-pinned") === "true" ||
+          card.getAttribute("data-expanded") === "true"
+        ) {
+          return;
+        }
+        openTimer = window.setTimeout(() => {
+          openTimer = null;
+          setCardState(card, true);
+        }, HOVER_OPEN_DELAY);
+      });
+
+      card.addEventListener("mouseleave", () => {
+        if (openTimer) {
+          window.clearTimeout(openTimer);
+          openTimer = null;
+        }
+        if (card.getAttribute("data-pinned") === "true") return;
+        closeTimer = window.setTimeout(() => {
+          closeTimer = null;
+          if (card.getAttribute("data-pinned") !== "true") {
+            setCardState(card, false);
+          }
+        }, HOVER_CLOSE_DELAY);
+      });
+    }
+
+    card.addEventListener("click", (ev) => {
+      // Ne pas intercepter les liens externes ou boutons internes
+      if (ev.target.closest("a, button, input, label")) return;
+      // Ne pas replier si l'utilisateur sélectionne du texte
+      const sel = window.getSelection ? window.getSelection().toString().trim() : "";
+      if (sel.length > 0) return;
+      togglePin();
+    });
+
+    card.addEventListener("keydown", (ev) => {
+      if (ev.target !== card) return;
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        togglePin();
+      }
+    });
+  });
+
   if (toggleAllExpBtn) {
     toggleAllExpBtn.addEventListener("click", () => {
-      const visible = getVisibleExpDetails();
-      const shouldOpen = !visible.every((el) => el.open);
-      visible.forEach((el) => {
-        el.open = shouldOpen;
+      const visible = getVisibleExpCards();
+      const shouldOpen = !visible.every(
+        (card) => card.getAttribute("data-pinned") === "true"
+      );
+      visible.forEach((card) => {
+        setCardState(card, shouldOpen, shouldOpen);
       });
       syncToggleAllExpButton();
     });
   }
 
-  expDetails.forEach((el) => {
-    el.addEventListener("toggle", syncToggleAllExpButton);
-  });
+  /* ------------------------------------------------------------------------
+     4. Filtre de focus en direct (Complet / Infra & SysAdmin / DevOps & IaC)
+     ------------------------------------------------------------------------ */
+  const focusButtons = Array.from(document.querySelectorAll("[data-focus-filter]"));
+  const focusCards = Array.from(document.querySelectorAll("[data-focus-tags]"));
 
   function applyScreenFocus(focus) {
     focusButtons.forEach((btn) => {
@@ -107,7 +212,7 @@
   syncToggleAllExpButton();
 
   /* ------------------------------------------------------------------------
-     4. Recherche & filtre rapide des compétences
+     5. Recherche & filtre rapide des compétences
      ------------------------------------------------------------------------ */
   const searchInput = document.getElementById("skill-search");
   const catButtons = Array.from(document.querySelectorAll("[data-skill-cat]"));
@@ -167,82 +272,24 @@
   filterSkills();
 
   /* ------------------------------------------------------------------------
-     4b. Cartes Portfolio : hover fluide + clic persistant (épinglage)
-     ------------------------------------------------------------------------ */
-  const canHover =
-    window.matchMedia &&
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const projectCards = Array.from(document.querySelectorAll("[data-expandable-project]"));
-
-  projectCards.forEach((card) => {
-    const details = card.querySelector("details.project-details");
-    const summary = details ? details.querySelector("summary") : null;
-    if (!details || !summary) return;
-
-    let hoverTimer = null;
-
-    if (canHover) {
-      card.addEventListener("mouseenter", () => {
-        if (card.getAttribute("data-pinned") === "true") return;
-        hoverTimer = window.setTimeout(() => {
-          details.open = true;
-        }, 120);
-      });
-
-      card.addEventListener("mouseleave", () => {
-        if (hoverTimer) {
-          window.clearTimeout(hoverTimer);
-          hoverTimer = null;
-        }
-        if (card.getAttribute("data-pinned") !== "true") {
-          details.open = false;
-        }
-      });
-    }
-
-    summary.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      if (hoverTimer) {
-        window.clearTimeout(hoverTimer);
-        hoverTimer = null;
-      }
-      const isPinned = card.getAttribute("data-pinned") === "true";
-      if (isPinned) {
-        // Déjà épinglé -> désépingler et replier
-        card.setAttribute("data-pinned", "false");
-        details.open = false;
-      } else {
-        // Fermé ou ouvert simplement au survol -> ouvrir et épingler
-        card.setAttribute("data-pinned", "true");
-        details.open = true;
-      }
-    });
-  });
-
-  /* ------------------------------------------------------------------------
-     5. Impression PDF / ATS : ordre ATS classique + dépliage des accordéons
+     6. Impression PDF / ATS : ordre ATS classique + dépliage complet
      ------------------------------------------------------------------------ */
   const mainContainer = document.getElementById("main");
   const portfolioSection = document.getElementById("portfolio");
   const experiencesSection = document.getElementById("experiences");
-  const allAccordions = Array.from(
-    document.querySelectorAll("details.exp-details, details.project-details")
-  );
-  let accordionsOpenedForPrint = [];
+  let cardsExpandedForPrint = [];
   let expOriginalNextSibling = null;
   let reorderedForPrint = false;
 
   function prepareForPrint() {
-    // 1. Déplier tous les accordéons (Expériences + Portfolio)
-    if (accordionsOpenedForPrint.length === 0) {
-      allAccordions.forEach((el) => {
-        if (!el.open) {
-          el.open = true;
-          accordionsOpenedForPrint.push(el);
+    if (cardsExpandedForPrint.length === 0) {
+      expandableCards.forEach((card) => {
+        if (card.getAttribute("data-expanded") !== "true") {
+          setCardState(card, true);
+          cardsExpandedForPrint.push(card);
         }
       });
     }
-    // 2. Ordre DOM ATS classique : En-tête -> Profil -> Expériences -> Portfolio -> Stack -> Formation
     if (!reorderedForPrint && mainContainer && portfolioSection && experiencesSection) {
       expOriginalNextSibling = experiencesSection.nextElementSibling;
       mainContainer.insertBefore(experiencesSection, portfolioSection);
@@ -251,10 +298,11 @@
   }
 
   function restoreAfterPrint() {
-    accordionsOpenedForPrint.forEach((el) => {
-      el.open = false;
+    cardsExpandedForPrint.forEach((card) => {
+      const pinned = card.getAttribute("data-pinned") === "true";
+      setCardState(card, pinned);
     });
-    accordionsOpenedForPrint = [];
+    cardsExpandedForPrint = [];
 
     if (reorderedForPrint && mainContainer && experiencesSection) {
       if (expOriginalNextSibling && expOriginalNextSibling.parentNode === mainContainer) {
@@ -273,7 +321,7 @@
   window.addEventListener("afterprint", restoreAfterPrint);
 
   /* ------------------------------------------------------------------------
-     6. Modal "Export PDF / ATS" + micro-simulation CI/CD
+     7. Modal "Export PDF / ATS" + micro-simulation CI/CD
      ------------------------------------------------------------------------ */
   const modal = document.getElementById("export-modal");
   const openTriggers = Array.from(document.querySelectorAll("[data-open-export]"));

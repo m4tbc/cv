@@ -63,7 +63,7 @@
       </div>
     </div>
 
-    <!-- SECTION : HERO ÉPURÉ (sans bande de métriques) -->
+    <!-- SECTION : HERO ÉPURÉ -->
     <section id="overview" class="section hero-section" data-section="overview">
       <div class="hero-content">
         <div class="hero-meta no-print">
@@ -128,12 +128,12 @@
       </div>
     </section>
 
-    <!-- SECTION 1 (ÉCRAN) : PORTFOLIO (valeur métier en gros, nom en secondaire, logo à droite) -->
+    <!-- SECTION 1 (ÉCRAN) : PORTFOLIO (hover temporisé + clic carte pour épingler) -->
     <section id="portfolio" class="section section--projects" data-section="portfolio">
       <div class="section-head">
         <div class="section-head__text">
           <h2 class="section-title">Portfolio</h2>
-          <p class="section-subtitle no-print">Survolez une carte pour l'aperçu, cliquez pour l'épingler ouverte.</p>
+          <p class="section-subtitle no-print">Outillage concret, architecture sobre et retours d'expérience orientés prod.</p>
         </div>
       </div>
 
@@ -143,7 +143,18 @@
         {% set proj_tags = proj.get('stack') or proj.get('tags') or [] %}
         {% set proj_disclaimer = proj.get('disclaimer') or proj.get('legal_note') or '' %}
         {% set has_details = proj.get('summary') or proj.get('takeaway') or proj_disclaimer or proj.get('problem') or proj.get('architecture') or proj.get('outcomes') %}
-        <article class="glass-card project-card" data-focus-tags="{{ proj_focus | join(' ') }}" data-expandable-project data-pinned="false">
+        <article
+          class="glass-card project-card{% if has_details %} expandable-card{% endif %}"
+          data-focus-tags="{{ proj_focus | join(' ') }}"
+          {% if has_details %}
+          data-expandable-card="project"
+          data-expanded="false"
+          data-pinned="false"
+          tabindex="0"
+          role="button"
+          aria-expanded="false"
+          {% endif %}
+        >
           <div class="project-card__header">
             <div class="project-card__titles">
               <h3 class="project-card__promise">{{ proj.headline }}</h3>
@@ -181,72 +192,67 @@
           {% if proj_tags %}
           <div class="tag-list tag-list--compact">
             {% for tag in proj_tags %}
-            <span class="tag mono{% if loop.index > 3 %} tag--extra{% endif %}">{{ tag }}</span>
+            <span class="tag tag--accent mono{% if loop.index > 3 %} tag--extra{% endif %}">{{ tag }}</span>
             {% endfor %}
             {% if proj_tags | length > 3 %}
-            <span class="tag tag--more mono no-print">+{{ (proj_tags | length) - 3 }}</span>
+            <span class="tag tag--accent tag--more mono no-print">+{{ (proj_tags | length) - 3 }}</span>
             {% endif %}
           </div>
           {% endif %}
 
           {% if has_details %}
-          <details class="accordion project-details">
-            <summary class="accordion__toggle no-print">
-              <span class="toggle-label-closed">Voir les détails</span>
-              <span class="toggle-label-open">Cliquer pour épingler</span>
-              <span class="toggle-label-pinned">Épinglé · Replier</span>
-              <span class="chevron" aria-hidden="true">⌄</span>
-            </summary>
+          <div class="card-drawer" aria-hidden="true">
+            <div class="card-drawer__inner">
+              <div class="card-drawer__body">
+                {% if proj.get('angle') %}
+                <p class="project-details__angle">{{ proj.angle }}</p>
+                {% endif %}
 
-            <div class="accordion__body">
-              {% if proj.get('angle') %}
-              <p class="project-details__angle">{{ proj.angle }}</p>
-              {% endif %}
+                {% if proj.get('summary') %}
+                <p class="project-details__full-summary no-print">{{ proj.summary }}</p>
+                {% endif %}
 
-              {% if proj.get('summary') %}
-              <p class="project-details__full-summary no-print">{{ proj.summary }}</p>
-              {% endif %}
+                {% if proj.get('problem') %}
+                <div class="detail-block">
+                  <h4>Problème</h4>
+                  <p>{{ proj.problem }}</p>
+                </div>
+                {% endif %}
 
-              {% if proj.get('problem') %}
-              <div class="detail-block">
-                <h4>Problème</h4>
-                <p>{{ proj.problem }}</p>
+                {% if proj.get('architecture') %}
+                <div class="detail-block">
+                  <h4>Architecture</h4>
+                  <p>{{ proj.architecture }}</p>
+                </div>
+                {% endif %}
+
+                {% if proj.get('outcomes') %}
+                <div class="detail-block">
+                  <h4>Impacts</h4>
+                  <ul class="bullet-list">
+                    {% for item in proj.outcomes %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+                {% endif %}
+
+                {% if proj.get('takeaway') %}
+                <div class="callout callout--accent">
+                  <strong>Enseignement clé</strong>
+                  <p>{{ proj.takeaway }}</p>
+                </div>
+                {% endif %}
+
+                {% if proj_disclaimer %}
+                <div class="callout callout--warn">
+                  <strong>Cadre</strong>
+                  <p>{{ proj_disclaimer }}</p>
+                </div>
+                {% endif %}
               </div>
-              {% endif %}
-
-              {% if proj.get('architecture') %}
-              <div class="detail-block">
-                <h4>Architecture</h4>
-                <p>{{ proj.architecture }}</p>
-              </div>
-              {% endif %}
-
-              {% if proj.get('outcomes') %}
-              <div class="detail-block">
-                <h4>Impacts</h4>
-                <ul class="bullet-list">
-                  {% for item in proj.outcomes %}
-                  <li>{{ item }}</li>
-                  {% endfor %}
-                </ul>
-              </div>
-              {% endif %}
-
-              {% if proj.get('takeaway') %}
-              <div class="callout callout--accent">
-                <strong>Enseignement clé</strong>
-                <p>{{ proj.takeaway }}</p>
-              </div>
-              {% endif %}
-
-              {% if proj_disclaimer %}
-              <div class="callout callout--warn">
-                <strong>Cadre</strong>
-                <p>{{ proj_disclaimer }}</p>
-              </div>
-              {% endif %}
             </div>
-          </details>
+          </div>
           {% endif %}
         </article>
         {% endfor %}
@@ -292,7 +298,7 @@
           {% endif %}
           <div class="tag-list">
             {% for item in group['items'] %}
-            <span class="tag tag--skill mono" data-skill-item="{{ item | lower }}">{{ item }}</span>
+            <span class="tag tag--skill tag--accent mono" data-skill-item="{{ item | lower }}">{{ item }}</span>
             {% endfor %}
           </div>
         </article>
@@ -304,7 +310,7 @@
       </p>
     </section>
 
-    <!-- SECTION 3 (ÉCRAN — 1RE EN PRINT ATS) : EXPÉRIENCES avec logos d'organisation -->
+    <!-- SECTION 3 (ÉCRAN — 1RE EN PRINT ATS) : EXPÉRIENCES (hover temporisé + clic carte) -->
     <section id="experiences" class="section" data-section="experiences">
       <div class="section-head">
         <div class="section-head__text">
@@ -332,7 +338,17 @@
         {% set exp_bullets = exp.get('highlights') or exp.get('impacts') or [] %}
         <article class="timeline-item" data-focus-tags="{{ exp_focus | join(' ') }}">
           <div class="timeline-marker no-print" aria-hidden="true"></div>
-          <div class="glass-card exp-card">
+          <div
+            class="glass-card exp-card{% if exp_bullets %} expandable-card{% endif %}"
+            {% if exp_bullets %}
+            data-expandable-card="experience"
+            data-expanded="false"
+            data-pinned="false"
+            tabindex="0"
+            role="button"
+            aria-expanded="false"
+            {% endif %}
+          >
             <div class="exp-card__head">
               <div class="exp-card__identity">
                 <div class="org-badge no-print" aria-hidden="true">
@@ -367,26 +383,23 @@
             {% if exp.get('tags') %}
             <div class="tag-list tag-list--compact">
               {% for tag in exp.tags %}
-              <span class="tag mono">{{ tag }}</span>
+              <span class="tag tag--accent mono">{{ tag }}</span>
               {% endfor %}
             </div>
             {% endif %}
 
             {% if exp_bullets %}
-            <details class="accordion exp-details">
-              <summary class="accordion__toggle no-print">
-                <span class="toggle-label-closed">Détails ({{ exp_bullets | length }})</span>
-                <span class="toggle-label-open">Masquer les détails</span>
-                <span class="chevron" aria-hidden="true">⌄</span>
-              </summary>
-              <div class="accordion__body">
-                <ul class="bullet-list">
-                  {% for bullet in exp_bullets %}
-                  <li>{{ bullet }}</li>
-                  {% endfor %}
-                </ul>
+            <div class="card-drawer" aria-hidden="true">
+              <div class="card-drawer__inner">
+                <div class="card-drawer__body">
+                  <ul class="bullet-list">
+                    {% for bullet in exp_bullets %}
+                    <li>{{ bullet }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
               </div>
-            </details>
+            </div>
             {% endif %}
           </div>
         </article>

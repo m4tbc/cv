@@ -622,10 +622,20 @@ a {
   overflow: hidden;
 }
 
+.org-badge img,
 .org-badge__img {
   width: 26px;
   height: 26px;
   object-fit: contain;
+  filter: grayscale(1) contrast(1.15) brightness(1.05);
+  opacity: 0.78;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.exp-card:hover .org-badge img,
+.exp-card[data-expanded="true"] .org-badge img,
+.exp-card[data-pinned="true"] .org-badge img {
+  opacity: 1;
 }
 
 .org-badge__initials {
@@ -669,79 +679,79 @@ a {
   color: var(--accent);
 }
 
-/* ---------- Accordéon partagé (Expériences & Projets) ---------- */
+/* ---------- Cartes dépliables fluides (Portfolio & Expériences) ---------- */
 
-.accordion {
-  margin-top: 0.85rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid var(--border);
-}
-
-.accordion__toggle {
-  list-style: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-secondary);
+.expandable-card {
+  position: relative;
   cursor: pointer;
-  user-select: none;
-  transition: color 0.16s ease;
+  outline: none;
+  transition:
+    border-color 0.24s ease,
+    background-color 0.24s ease,
+    box-shadow 0.24s ease;
 }
 
-.accordion__toggle::-webkit-details-marker {
-  display: none;
+.expandable-card:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent-border);
+  border-color: var(--accent-border);
 }
 
-.accordion__toggle:hover {
-  color: var(--accent);
+.expandable-card[data-pinned="true"] {
+  border-color: var(--accent-border);
+  background: rgba(56, 189, 248, 0.042);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26);
 }
 
-.accordion .toggle-label-open {
-  display: none;
+/* Indicateur discret d'état épinglé (sans aucun texte envahissant) */
+.expandable-card[data-pinned="true"]::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+  pointer-events: none;
 }
 
-.accordion[open] .toggle-label-closed {
-  display: none;
+.project-card.expandable-card[data-pinned="true"]::after {
+  top: 10px;
+  right: 10px;
 }
 
-.accordion[open] .toggle-label-open {
-  display: inline;
-  color: var(--accent);
+.card-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.accordion .chevron {
-  display: inline-block;
-  font-size: 0.92rem;
-  line-height: 1;
-  transition: transform 0.2s ease;
+.card-drawer__inner {
+  overflow: hidden;
+  min-height: 0;
 }
 
-.accordion[open] .chevron {
-  transform: rotate(180deg);
-}
-
-.accordion__body {
-  margin-top: 0.75rem;
+.card-drawer__body {
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  animation: fadeSlide 0.18s ease;
 }
 
-@keyframes fadeSlide {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.expandable-card[data-expanded="true"] .card-drawer {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 0.9rem;
 }
 
-/* ---------- Tags arrondis doux ---------- */
+/* ---------- Tags arrondis doux (rappel bleu-cyan sobre) ---------- */
 
 .tag-list {
   display: flex;
@@ -761,16 +771,26 @@ a {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  padding: 0.18rem 0.62rem;
-  transition: border-color 0.16s ease, color 0.16s ease;
+  padding: 0.2rem 0.64rem;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
 }
 
-.tag--skill {
-  color: var(--text);
+.tag--accent {
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.22);
 }
 
-.tag--skill:hover {
-  border-color: var(--accent-border);
+.tag--accent:hover {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.38);
+  color: #e0f2fe;
+}
+
+.tag--more {
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.05);
+  border-style: dashed;
 }
 
 /* Éléments masqués par les filtres JS */
@@ -795,13 +815,6 @@ a {
   display: flex;
   flex-direction: column;
   height: 100%;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.project-card[data-pinned="true"] {
-  border-color: var(--accent-border);
-  background: rgba(56, 189, 248, 0.04);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
 }
 
 .project-card__header {
@@ -903,8 +916,8 @@ a {
   overflow: hidden;
 }
 
-/* Quand la carte est dépliée, on affiche tous les tags et le résumé complet dans le corps */
-.project-card:has(.project-details[open]) .project-card__preview {
+/* Quand la carte est dépliée, on affiche tous les tags et le résumé complet dans le tiroir */
+.project-card[data-expanded="true"] .project-card__preview {
   display: none;
 }
 
@@ -912,30 +925,12 @@ a {
   display: none;
 }
 
-.project-card:has(.project-details[open]) .tag--extra {
+.project-card[data-expanded="true"] .tag--extra {
   display: inline-block;
 }
 
-.project-card:has(.project-details[open]) .tag--more {
+.project-card[data-expanded="true"] .tag--more {
   display: none;
-}
-
-.project-details {
-  margin-top: auto;
-  padding-top: 0.75rem;
-}
-
-.project-details .toggle-label-pinned {
-  display: none;
-}
-
-.project-card[data-pinned="true"] .project-details[open] .toggle-label-open {
-  display: none;
-}
-
-.project-card[data-pinned="true"] .project-details[open] .toggle-label-pinned {
-  display: inline;
-  color: var(--accent);
 }
 
 .project-details__angle {
@@ -946,7 +941,7 @@ a {
 }
 
 .project-card > .tag-list {
-  margin-bottom: 0.85rem;
+  margin-bottom: 0;
 }
 
 .project-details__full-summary {
@@ -1640,16 +1635,30 @@ a {
     font-size: 8.5pt !important;
   }
 
-  .accordion {
-    margin-top: 3pt !important;
-    padding-top: 0 !important;
-    border-top: none !important;
+  .expandable-card[data-pinned="true"]::after {
+    display: none !important;
   }
 
-  .accordion__body {
-    margin-top: 2pt !important;
+  .card-drawer {
+    display: block !important;
+    grid-template-rows: none !important;
+    opacity: 1 !important;
+    margin-top: 3pt !important;
+    transition: none !important;
+  }
+
+  .card-drawer__inner {
+    overflow: visible !important;
+  }
+
+  .card-drawer__body {
+    padding-top: 0 !important;
+    border-top: none !important;
     gap: 3pt !important;
-    animation: none !important;
+  }
+
+  .project-card[data-expanded="true"] .project-card__preview {
+    display: block !important;
   }
 
   .bullet-list {
