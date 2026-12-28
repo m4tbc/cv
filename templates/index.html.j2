@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./static/style.css?v={{ build.commit }}">
 </head>
-<body data-print-focus="all" data-print-projects="yes" data-print-layout="modern">
+<body data-print-focus="all" data-print-projects="yes">
 
   <!-- Navbar supérieure flottante / sticky (1 ligne propre) -->
   <header class="nav-wrap no-print" role="banner">
@@ -58,8 +58,8 @@
         </div>
         <div class="print-header__contacts">
           {% if cv.profile.get('location') %}<div>{{ cv.profile.location }}</div>{% endif %}
-          {% if cv.profile.get('linkedin') %}<div class="print-contact--linkedin">{{ cv.profile.linkedin }}</div>{% endif %}
-          {% if cv.profile.get('github') %}<div class="print-contact--github">{{ cv.profile.github }}</div>{% endif %}
+          {% if cv.profile.get('linkedin') %}<div>{{ cv.profile.linkedin }}</div>{% endif %}
+          {% if cv.profile.get('github') %}<div>{{ cv.profile.github }}</div>{% endif %}
           {% if cv.profile.contact_form_ready %}
           <div>Contact : {{ cv.profile.contact_form_url }}</div>
           {% endif %}
@@ -587,26 +587,12 @@
       <div class="modal-card__head">
         <div>
           <h2 id="export-modal-title" class="modal-card__title">Export PDF / ATS</h2>
-          <p class="modal-card__subtitle">Choisissez la mise en page (Moderne avec sidebar ou ATS brut) et le focus du CV.</p>
+          <p class="modal-card__subtitle">Ordre ATS classique (Profil → Expériences → Portfolio → Stack → Diplômes → Formations).</p>
         </div>
         <button type="button" class="close-btn" data-close-export aria-label="Fermer">✕</button>
       </div>
 
       <div class="modal-card__body">
-        <div class="form-block">
-          <span class="form-label">Mise en page</span>
-          <div class="choice-pills" role="radiogroup" aria-label="Mise en page du PDF">
-            <label class="choice-pill">
-              <input type="radio" name="export-layout" value="modern" checked>
-              <span>Moderne (Sidebar)</span>
-            </label>
-            <label class="choice-pill">
-              <input type="radio" name="export-layout" value="ats">
-              <span>ATS brut</span>
-            </label>
-          </div>
-        </div>
-
         <div class="form-block">
           <span class="form-label">Orientation du profil</span>
           <div class="choice-pills" role="radiogroup" aria-label="Orientation du profil">
