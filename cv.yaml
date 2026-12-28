@@ -102,10 +102,10 @@ projects:
       Utilitaire local en mémoire vive (zéro écriture disque) pour masquer clés privées,
       DSN/URI, secrets, IP, emails et domaines avant prompt LLM, avec exclusions de session,
       masquage manuel et réhydratation en un passage.
-  - name: "CV-as-Code (m4tbc/cv)"
+  - name: "CV-as-Code"
     headline: "Portfolio DevOps + CV piloté par YAML et GitHub Actions"
     logo: "cv"
-    repo_url: "https://github.com/m4tbc/cv"
+    repo_url: "https://github.com/m4tbc/m4tbc.github.io"
     repo_status: "public"
     stack: ["Python", "Jinja2", "YAML", "GitHub Actions", "GitHub Pages"]
     summary: >
