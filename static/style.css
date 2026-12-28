@@ -2059,29 +2059,29 @@ a {
     display: none !important;
   }
 
-  /* Sidebar ardoise sombre mat plein bord (haut/bas/gauche) — Page 1 uniquement */
+  /* Sidebar ardoise claire douce plein bord (haut/bas/gauche) — flux continu sans trous */
   body[data-print-layout="modern"] .print-modern-sidebar {
     position: relative;
     z-index: 1;
-    background: linear-gradient(180deg, #0d1321 0%, #111827 100%) !important;
+    background: linear-gradient(180deg, #ecf1f7 0%, #e4ebf3 100%) !important;
     border: none !important;
-    border-top: 3pt solid #38bdf8 !important;
-    border-right: 0.75pt solid #1e293b !important;
+    border-top: 3pt solid #0f4c81 !important;
+    border-right: 0.75pt solid #cbd5e1 !important;
     border-radius: 0 !important;
     padding: 8mm 8.5mm 8mm 6.5mm !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
-    gap: 8pt !important;
+    justify-content: flex-start !important;
+    gap: 13.5pt !important;
     min-width: 0 !important;
     height: 100% !important;
     box-sizing: border-box !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .print-header {
-    padding-bottom: 7.5pt !important;
+    padding-bottom: 8pt !important;
     margin-bottom: 0 !important;
-    border-bottom: 0.75pt solid #1e293b !important;
+    border-bottom: 0.75pt solid #cbd5e1 !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .print-header__top {
@@ -2094,7 +2094,7 @@ a {
     letter-spacing: -0.025em;
     white-space: nowrap;
     line-height: 1.15;
-    color: #f8fafc !important;
+    color: #0f172a !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .print-header__role {
@@ -2102,7 +2102,7 @@ a {
     letter-spacing: -0.015em;
     line-height: 1.32 !important;
     white-space: nowrap;
-    color: #38bdf8 !important;
+    color: #0f4c81 !important;
     margin-top: 2.5pt !important;
   }
 
@@ -2115,17 +2115,17 @@ a {
   body[data-print-layout="modern"] .print-modern-sidebar .print-header__contacts {
     text-align: left !important;
     font-size: 7.6pt !important;
-    color: #94a3b8 !important;
+    color: #475569 !important;
     line-height: 1.4 !important;
     padding-top: 4pt !important;
-    border-top: 0.5pt dashed #334155 !important;
+    border-top: 0.5pt dashed #cbd5e1 !important;
     width: 100%;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .section-head {
-    margin-bottom: 5pt !important;
+    margin-bottom: 5.5pt !important;
     padding-bottom: 2.5pt !important;
-    border-bottom: 0.75pt solid rgba(56, 189, 248, 0.28) !important;
+    border-bottom: 0.75pt solid #cbd5e1 !important;
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -2133,19 +2133,19 @@ a {
   body[data-print-layout="modern"] .print-modern-sidebar .section-title {
     font-size: 8.1pt !important;
     letter-spacing: 0.09em !important;
-    color: #38bdf8 !important;
+    color: #0f4c81 !important;
   }
 
-  /* Stack technique : texte clair sobre sur fond sombre, zéro bulle */
+  /* Stack technique : texte sombre sobre sur ardoise claire, zéro bulle */
   body[data-print-layout="modern"] .print-modern-sidebar .skills-grid {
     grid-template-columns: 1fr !important;
-    gap: 6.5pt !important;
+    gap: 7pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .skill-card {
     background: transparent !important;
-    padding-bottom: 5.5pt !important;
-    border-bottom: 0.5pt solid rgba(148, 163, 184, 0.16) !important;
+    padding-bottom: 6pt !important;
+    border-bottom: 0.5pt solid #cbd5e1 !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -2156,10 +2156,10 @@ a {
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .skill-card__title {
-    font-size: 7.9pt !important;
+    font-size: 8pt !important;
     font-weight: 600 !important;
-    color: #f8fafc !important;
-    margin-bottom: 2.2pt !important;
+    color: #0f172a !important;
+    margin-bottom: 2.5pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .skill-card__desc {
@@ -2170,7 +2170,7 @@ a {
     display: flex !important;
     flex-direction: column !important;
     margin-top: 0 !important;
-    gap: 1.8pt !important;
+    gap: 2pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .tag {
@@ -2178,19 +2178,19 @@ a {
     background: transparent !important;
     border: none !important;
     border-radius: 0 !important;
-    color: #cbd5e1 !important;
-    font-size: 7.25pt !important;
-    line-height: 1.36 !important;
+    color: #334155 !important;
+    font-size: 7.35pt !important;
+    line-height: 1.38 !important;
     padding: 0 !important;
   }
 
-  /* Diplômes & Formations dans la sidebar sombre Page 1 */
+  /* Diplômes & Formations dans la sidebar Page 1 */
   body[data-print-layout="modern"] .print-modern-sidebar .edu-grid {
-    gap: 4.5pt !important;
+    gap: 5pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .trainings-grid {
-    gap: 5.2pt !important;
+    gap: 5.8pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .edu-card,
@@ -2217,17 +2217,17 @@ a {
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .date-pill {
-    font-size: 7.2pt !important;
-    color: #38bdf8 !important;
+    font-size: 7.3pt !important;
+    color: #0f4c81 !important;
     font-weight: 600 !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .edu-card .card-title,
   body[data-print-layout="modern"] .print-modern-sidebar .training-card .card-title {
-    font-size: 7.75pt !important;
+    font-size: 7.85pt !important;
     font-weight: 600 !important;
-    line-height: 1.32 !important;
-    color: #f8fafc !important;
+    line-height: 1.34 !important;
+    color: #0f172a !important;
     margin-top: 0 !important;
     flex: 1 1 auto;
     min-width: 0;
@@ -2235,7 +2235,7 @@ a {
 
   body[data-print-layout="modern"] .print-modern-sidebar .training-card .card-title {
     font-weight: 400 !important;
-    color: #cbd5e1 !important;
+    color: #334155 !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar a {
@@ -2255,7 +2255,7 @@ a {
     box-sizing: border-box !important;
   }
 
-  /* Bandeau d'accroche traversant la frontière sidebar/colonne droite avec effet relief 3D */
+  /* Bandeau d'accroche traversant bleu acier sobre avec ombre légère */
   body[data-print-layout="modern"] .print-modern-main #about {
     margin-left: -12mm !important;
     position: relative;
@@ -2263,18 +2263,18 @@ a {
   }
 
   body[data-print-layout="modern"] .print-modern-main .about-card {
-    background: linear-gradient(135deg, #162033 0%, #0f172a 100%) !important;
-    border: 0.6pt solid rgba(56, 189, 248, 0.32) !important;
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f4c81 100%) !important;
+    border: 0.6pt solid rgba(125, 211, 252, 0.32) !important;
     border-top: 2pt solid #38bdf8 !important;
     border-radius: 6pt !important;
-    padding: 8pt 10.5pt !important;
-    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.34), 0 2px 6px rgba(15, 23, 42, 0.18) !important;
+    padding: 9pt 11.5pt !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14) !important;
   }
 
   body[data-print-layout="modern"] .print-modern-main .about-summary {
     font-size: 8.55pt !important;
     line-height: 1.46 !important;
-    color: #f1f5f9 !important;
+    color: #f8fafc !important;
   }
 
   body[data-print-layout="modern"] .print-modern-main .section-head,
