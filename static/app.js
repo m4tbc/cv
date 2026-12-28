@@ -60,6 +60,9 @@
   const HOVER_CLOSE_DELAY = 240;
 
   const expandableCards = Array.from(document.querySelectorAll("[data-expandable-card]"));
+  const projectCards = expandableCards.filter(
+    (card) => card.getAttribute("data-expandable-card") === "project"
+  );
   const expCards = expandableCards.filter(
     (card) => card.getAttribute("data-expandable-card") === "experience"
   );
@@ -115,6 +118,14 @@
       if (isPinned) {
         setCardState(card, false, false);
       } else {
+        // Portfolio : une seule carte épinglée à la fois (sans affecter les autres cartes visuellement)
+        if (card.getAttribute("data-expandable-card") === "project") {
+          projectCards.forEach((other) => {
+            if (other !== card && other.getAttribute("data-pinned") === "true") {
+              setCardState(other, false, false);
+            }
+          });
+        }
         setCardState(card, true, true);
       }
       syncToggleAllExpButton();

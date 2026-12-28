@@ -814,7 +814,6 @@ a {
   padding: 1.3rem 1.35rem;
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 
 .project-card__header {
@@ -905,22 +904,7 @@ a {
   background: transparent;
 }
 
-.project-card__preview {
-  margin: 0.75rem 0 0;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  line-height: 1.52;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Quand la carte est dépliée, on affiche tous les tags et le résumé complet dans le tiroir */
-.project-card[data-expanded="true"] .project-card__preview {
-  display: none;
-}
-
+/* Quand la carte est dépliée, on révèle aussi les tags supplémentaires */
 .tag--extra {
   display: none;
 }
@@ -1528,7 +1512,7 @@ a {
   .hero-summary,
   .hero-summary.is-clamped,
   .exp-summary,
-  .project-card__preview {
+  .project-details__full-summary {
     display: block !important;
     -webkit-line-clamp: unset !important;
     overflow: visible !important;
@@ -1655,10 +1639,6 @@ a {
     padding-top: 0 !important;
     border-top: none !important;
     gap: 3pt !important;
-  }
-
-  .project-card[data-expanded="true"] .project-card__preview {
-    display: block !important;
   }
 
   .bullet-list {

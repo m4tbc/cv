@@ -185,10 +185,6 @@
           <p class="print-repo-url print-only">Dépôt : {{ proj.repo_url }}</p>
           {% endif %}
 
-          {% if proj.get('summary') %}
-          <p class="project-card__preview">{{ proj.summary }}</p>
-          {% endif %}
-
           {% if proj_tags %}
           <div class="tag-list tag-list--compact">
             {% for tag in proj_tags %}
@@ -209,7 +205,7 @@
                 {% endif %}
 
                 {% if proj.get('summary') %}
-                <p class="project-details__full-summary no-print">{{ proj.summary }}</p>
+                <p class="project-details__full-summary">{{ proj.summary }}</p>
                 {% endif %}
 
                 {% if proj.get('problem') %}
