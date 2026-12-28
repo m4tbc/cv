@@ -458,10 +458,47 @@
       <div class="trainings-grid">
         {% for training in cv.trainings %}
         <article class="glass-card training-card">
-          <h3 class="training-card__title">{{ training.title }}</h3>
-          {% if training.get('year') %}
-          <span class="date-pill mono">{{ training.year }}</span>
-          {% endif %}
+          <div class="training-card__top">
+            <div class="training-card__year">
+              {% if training.get('year') %}
+              <span class="date-pill mono">{{ training.year }}</span>
+              {% endif %}
+            </div>
+            <div class="training-card__center">
+              {% if training.course_url %}
+              <a
+                class="edu-link training-link--course no-print"
+                href="{{ training.course_url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Consulter la fiche programme de la formation"
+              >
+                Programme ↗
+              </a>
+              {% endif %}
+            </div>
+            <div class="training-card__right">
+              {% if training.certificate_url %}
+              <a
+                class="edu-link training-link--cert no-print"
+                href="{{ training.certificate_url }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Ouvrir le certificat de complétion (PDF)"
+              >
+                Certificat PDF ↗
+              </a>
+              {% endif %}
+            </div>
+          </div>
+
+          <h3 class="card-title">
+            {% if training.course_url %}
+            <a class="edu-title-link" href="{{ training.course_url }}" target="_blank" rel="noopener noreferrer">{{ training.title }}</a>
+            {% else %}
+            {{ training.title }}
+            {% endif %}
+          </h3>
         </article>
         {% endfor %}
       </div>

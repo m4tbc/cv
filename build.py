@@ -179,6 +179,27 @@ def normalize_cv_data(raw: dict) -> dict:
         normalized_projects.append(item)
     cv["projects"] = normalized_projects
 
+    # 6. Formations continues : normalise course_url et certificate_url (vérifie l'existence locale)
+    normalized_trainings = []
+    for tr in cv.get("trainings") or []:
+        if not isinstance(tr, dict):
+            continue
+        item = dict(tr)
+        item["course_url"] = str(item.get("course_url") or "").strip()
+        raw_cert = str(item.get("certificate_url") or "").strip()
+        if raw_cert.startswith(("http://", "https://")):
+            item["certificate_url"] = raw_cert
+        elif raw_cert:
+            rel_cert = raw_cert.lstrip("./")
+            if (ROOT_DIR / rel_cert).is_file():
+                item["certificate_url"] = f"./{rel_cert}"
+            else:
+                item["certificate_url"] = ""
+        else:
+            item["certificate_url"] = ""
+        normalized_trainings.append(item)
+    cv["trainings"] = normalized_trainings
+
     return cv
 
 
