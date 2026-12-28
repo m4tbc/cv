@@ -113,7 +113,7 @@
         {% set proj_focus = proj.get('focus') or ['all', 'infra', 'devops'] %}
         {% set proj_tags = proj.get('stack') or proj.get('tags') or [] %}
         {% set proj_disclaimer = proj.get('disclaimer') or proj.get('legal_note') or '' %}
-        {% set has_details = proj.get('summary') or proj_disclaimer or proj.get('problem') or proj.get('architecture') or proj.get('outcomes') %}
+        {% set has_details = proj.get('summary') or proj_disclaimer or proj.demo_note or proj.get('problem') or proj.get('architecture') or proj.get('outcomes') %}
         <article
           class="glass-card project-card{% if has_details %} expandable-card{% endif %}"
           data-focus-tags="{{ proj_focus | join(' ') }}"
@@ -135,6 +135,10 @@
                 <a class="repo-pill repo-pill--public no-print" href="{{ proj.repo_url }}" target="_blank" rel="noopener noreferrer">
                   Repo GitHub ↗
                 </a>
+                {% elif proj.demo_url %}
+                <a class="repo-pill repo-pill--public no-print" href="{{ proj.demo_url }}" target="_blank" rel="noopener noreferrer" title="{{ proj.demo_note or proj.demo_label }}">
+                  {{ proj.demo_label }} ↗
+                </a>
                 {% elif proj.repo_status == 'private' %}
                 <span class="repo-pill repo-pill--private no-print" title="Code source privé — architecture et enseignements synthétisés">
                   Synthèse (repo privé)
@@ -154,6 +158,8 @@
 
           {% if proj.repo_status == 'public' and proj.repo_url %}
           <p class="print-repo-url print-only">Dépôt : {{ proj.repo_url }}</p>
+          {% elif proj.demo_url %}
+          <p class="print-repo-url print-only">{{ proj.demo_label }} : {{ proj.demo_url }}</p>
           {% endif %}
 
           {% if proj_tags %}
@@ -201,6 +207,13 @@
                     <li>{{ item }}</li>
                     {% endfor %}
                   </ul>
+                </div>
+                {% endif %}
+
+                {% if proj.demo_note %}
+                <div class="callout callout--accent">
+                  <strong>{{ proj.demo_label or 'Démo sandbox' }}</strong>
+                  <p>{{ proj.demo_note }}</p>
                 </div>
                 {% endif %}
 

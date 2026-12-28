@@ -95,6 +95,8 @@ projects:
   - name: "llmanon"
     headline: "Outil local d'anonymisation de prompts LLM en mémoire vive"
     logo: "llmanon"
+    repo_url: "https://github.com/m4tbc/llmanon"
+    repo_status: "public"
     stack: ["Python", "Tkinter", "Regex", "RAM-only"]
     summary: >
       Utilitaire local en mémoire vive (zéro écriture disque) pour masquer clés privées,
@@ -113,6 +115,10 @@ projects:
   - name: "Squirly"
     headline: "Application web de gestion et suivi pour indépendants"
     logo: "squirly"
+    repo_status: "private"
+    demo_url: "https://squirly.fr/?demo=1"
+    demo_label: "Démo sandbox (1h)"
+    demo_note: "Démo interactive utilisant des données fictives réinitialisées automatiquement."
     stack: ["React", "TypeScript", "IndexedDB", "Cloudflare Workers", "Stripe"]
     summary: >
       Application pensée pour fonctionner hors ligne et stocker les données en local sur
@@ -121,6 +127,8 @@ projects:
   - name: "pl4tform"
     headline: "Infrastructure auto-hébergée"
     logo: "pl4tform"
+    repo_url: "https://github.com/m4tbc/pl4tform"
+    repo_status: "public"
     stack: ["Raspberry Pi 5", "Docker", "WireGuard", "VictoriaMetrics", "CrowdSec"]
     summary: >
       Homelab auto-hébergé full open source : serveur média, services web accessibles à

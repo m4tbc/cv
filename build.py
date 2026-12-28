@@ -184,6 +184,10 @@ def normalize_cv_data(raw: dict) -> dict:
             repo_status = "private"
         item["repo_url"] = repo_url
         item["repo_status"] = repo_status
+        demo_url = str(item.get("demo_url") or "").strip()
+        item["demo_url"] = demo_url
+        item["demo_label"] = str(item.get("demo_label") or ("Démo" if demo_url else "")).strip()
+        item["demo_note"] = str(item.get("demo_note") or "").strip()
         normalized_projects.append(item)
     cv["projects"] = normalized_projects
 
