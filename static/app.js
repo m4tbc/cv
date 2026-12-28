@@ -316,7 +316,7 @@
         const mainCol1 = document.createElement("div");
         mainCol1.className = "print-modern-main";
 
-        [printHeaderEl, stackSection, diplomasSection, trainingsSection].forEach((el) => {
+        [printHeaderEl, stackSection, diplomasSection, trainingsSection, printSidebarGithubEl].forEach((el) => {
           if (el) sidebar1.appendChild(el);
         });
 
@@ -327,15 +327,12 @@
         page1.appendChild(sidebar1);
         page1.appendChild(mainCol1);
 
-        // Page 2 : Portfolio pleine largeur (sans sidebar) + lien GitHub sobre en bas
+        // Page 2 : Portfolio pleine largeur (sans sidebar)
         const page2 = document.createElement("div");
         page2.className = "print-modern-page print-modern-page--2";
 
         if (portfolioSection) {
           page2.appendChild(portfolioSection);
-        }
-        if (printSidebarGithubEl) {
-          page2.appendChild(printSidebarGithubEl);
         }
 
         wrapper.appendChild(page1);

@@ -2425,30 +2425,31 @@ a {
     margin-top: 3pt !important;
   }
 
-  /* Lien GitHub monochrome sobre en bas de la Page 2 */
+  /* Lien GitHub cliquable vers le portfolio en bas à droite de la sidebar (Page 1) */
   body[data-print-layout="modern"] .print-sidebar-github {
     display: flex !important;
     justify-content: flex-end !important;
+    width: 100% !important;
     margin-top: auto !important;
-    padding-top: 9pt !important;
-    border-top: 0.6pt solid #e2e8f0 !important;
+    padding-top: 8pt !important;
+    border-top: 0.5pt solid #cbd5e1 !important;
   }
 
   body[data-print-layout="modern"] .print-sidebar-github__link {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 6pt !important;
-    font-size: 8.6pt !important;
+    gap: 5pt !important;
+    font-size: 7.9pt !important;
     font-weight: 600 !important;
-    color: #0f172a !important;
+    color: #0f4c81 !important;
     text-decoration: none !important;
   }
 
   body[data-print-layout="modern"] .print-sidebar-github__icon {
-    width: 13pt !important;
-    height: 13pt !important;
+    width: 15pt !important;
+    height: 15pt !important;
     flex-shrink: 0;
-    color: #334155 !important;
+    color: #0f172a !important;
   }
 
   /* Filtres dynamiques du modal Export PDF */
