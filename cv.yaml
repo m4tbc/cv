@@ -100,23 +100,6 @@ projects:
       Utilitaire local en mémoire vive (zéro écriture disque) pour masquer clés privées,
       DSN/URI, secrets, IP, emails et domaines avant prompt LLM, avec exclusions de session,
       masquage manuel et réhydratation en un passage.
-  - name: "pl4tform"
-    headline: "Infrastructure auto-hébergée"
-    logo: "pl4tform"
-    stack: ["Raspberry Pi 5", "Docker", "WireGuard", "VictoriaMetrics", "CrowdSec"]
-    summary: >
-      Homelab auto-hébergé full open source : serveur média, services web accessibles à
-      distance via VPN, DNS, reverse proxy (NPM) et tunnel SSH. Monitoring complet
-      (Grafana, Alertmanager, bot Discord) pour le suivi matériel, des services et des sauvegardes.
-    disclaimer: "Usage strictement personnel / expérimental ; contenus limités à des médias personnels ou libres de droits."
-  - name: "Squirly"
-    headline: "Application web de gestion et suivi pour indépendants"
-    logo: "squirly"
-    stack: ["React", "TypeScript", "IndexedDB", "Cloudflare Workers", "Stripe"]
-    summary: >
-      Application pensée pour fonctionner hors ligne et stocker les données en local sur
-      l'appareil (confidentialité par défaut). Intègre un système d'abonnements et de
-      licences automatisé via Stripe.
   - name: "CV-as-Code (m4tbc/cv)"
     headline: "Portfolio DevOps + CV piloté par YAML et GitHub Actions"
     logo: "cv"
@@ -127,6 +110,23 @@ projects:
       Un seul fichier de données (YAML) mis à jour automatiquement via GitHub Actions pour
       générer à la fois ce portfolio en ligne et un CV PDF propre, lisible par les outils
       de recrutement (ATS).
+  - name: "Squirly"
+    headline: "Application web de gestion et suivi pour indépendants"
+    logo: "squirly"
+    stack: ["React", "TypeScript", "IndexedDB", "Cloudflare Workers", "Stripe"]
+    summary: >
+      Application pensée pour fonctionner hors ligne et stocker les données en local sur
+      l'appareil (confidentialité par défaut). Intègre un système d'abonnements et de
+      licences automatisé via Stripe.
+  - name: "pl4tform"
+    headline: "Infrastructure auto-hébergée"
+    logo: "pl4tform"
+    stack: ["Raspberry Pi 5", "Docker", "WireGuard", "VictoriaMetrics", "CrowdSec"]
+    summary: >
+      Homelab auto-hébergé full open source : serveur média, services web accessibles à
+      distance via VPN, DNS, reverse proxy (NPM) et tunnel SSH. Monitoring complet
+      (Grafana, Alertmanager, bot Discord) pour le suivi matériel, des services et des sauvegardes.
+    disclaimer: "Usage strictement personnel / expérimental ; contenus limités à des médias personnels ou libres de droits."
 
 education:
   - title: "Licence Pro ASR (VAE)"

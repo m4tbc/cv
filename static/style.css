@@ -1542,6 +1542,29 @@ a {
   border-top: 1px solid var(--border);
 }
 
+/* Harmonie de #export-modal avec le fond sombre mat du site (#05080d) */
+#export-modal .modal-card {
+  background: #080c12;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+}
+
+#export-modal .ci-terminal {
+  background: #05080d;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+#export-modal .choice-pill {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(255, 255, 255, 0.085);
+}
+
+#export-modal .choice-pill:has(input:checked) {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.34);
+  color: #e0f2fe;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 780px) {

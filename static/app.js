@@ -554,10 +554,6 @@
 
   function openModal() {
     if (!modal) return;
-    const currentFocus = document.body.getAttribute("data-print-focus") || "all";
-    const focusRadio = modal.querySelector(`input[name="export-focus"][value="${currentFocus}"]`);
-    if (focusRadio) focusRadio.checked = true;
-
     const currentLayout = document.body.getAttribute("data-print-layout") || "modern";
     const layoutRadio = modal.querySelector(`input[name="export-layout"][value="${currentLayout}"]`);
     if (layoutRadio) layoutRadio.checked = true;
@@ -632,19 +628,13 @@
     if (!modal || isRunningPipeline) return;
 
     const layoutInput = modal.querySelector('input[name="export-layout"]:checked');
-    const focusInput = modal.querySelector('input[name="export-focus"]:checked');
     const projectsInput = modal.querySelector('input[name="export-projects"]:checked');
     const layout = layoutInput ? layoutInput.value : "modern";
-    const focus = focusInput ? focusInput.value : "all";
+    const focus = "all";
     const includeProjects = projectsInput ? projectsInput.value : "yes";
 
     const layoutLabel = layout === "ats" ? "ATS brut" : "Moderne (Sidebar)";
-    const focusLabel =
-      focus === "infra"
-        ? "Infra & SysAdmin"
-        : focus === "devops"
-          ? "DevOps & IaC"
-          : "Complet";
+    const focusLabel = "Complet";
 
     const runId = ++exportRunId;
     isRunningPipeline = true;
@@ -654,7 +644,7 @@
 
     if (!(await runExportStep(lines, "[1/3] Parsing cv.yaml", 520, runId))) return;
 
-    // Applique les filtres et le layout sur la vue imprimable (et cohérence DOM)
+    // Verrouille l'orientation sur Complet et applique layout / projets sur la vue imprimable
     document.body.setAttribute("data-print-layout", layout);
     document.body.setAttribute("data-print-focus", focus);
     document.body.setAttribute("data-print-projects", includeProjects);
