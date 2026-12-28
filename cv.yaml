@@ -115,15 +115,13 @@ projects:
   - name: "Squirly"
     headline: "Application web de gestion et suivi pour indépendants"
     logo: "squirly"
-    repo_status: "private"
-    demo_url: "https://squirly.fr/?demo=1"
-    demo_label: "Démo sandbox (1h)"
-    demo_note: "Démo interactive utilisant des données fictives réinitialisées automatiquement."
+    site_url: "https://squirly.fr"
+    site_label: "Squirly.fr"
     stack: ["React", "TypeScript", "IndexedDB", "Cloudflare Workers", "Stripe"]
     summary: >
-      Application pensée pour fonctionner hors ligne et stocker les données en local sur
-      l'appareil (confidentialité par défaut). Intègre un système d'abonnements et de
-      licences automatisé via Stripe.
+      Application web offline-first stockant les données localement sur l'appareil
+      (confidentialité par défaut) pour le suivi d'activité, la facturation et la gestion
+      de licences automatisée via Stripe.
   - name: "pl4tform"
     headline: "Infrastructure auto-hébergée"
     logo: "pl4tform"

@@ -184,6 +184,9 @@ def normalize_cv_data(raw: dict) -> dict:
             repo_status = "private"
         item["repo_url"] = repo_url
         item["repo_status"] = repo_status
+        site_url = str(item.get("site_url") or "").strip()
+        item["site_url"] = site_url
+        item["site_label"] = str(item.get("site_label") or ("Site web" if site_url else "")).strip()
         demo_url = str(item.get("demo_url") or "").strip()
         item["demo_url"] = demo_url
         item["demo_label"] = str(item.get("demo_label") or ("Démo" if demo_url else "")).strip()

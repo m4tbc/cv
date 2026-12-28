@@ -135,6 +135,10 @@
                 <a class="repo-pill repo-pill--public no-print" href="{{ proj.repo_url }}" target="_blank" rel="noopener noreferrer">
                   Repo GitHub ↗
                 </a>
+                {% elif proj.site_url %}
+                <a class="repo-pill repo-pill--public no-print" href="{{ proj.site_url }}" target="_blank" rel="noopener noreferrer">
+                  {{ proj.site_label }} ↗
+                </a>
                 {% elif proj.demo_url %}
                 <a class="repo-pill repo-pill--public no-print" href="{{ proj.demo_url }}" target="_blank" rel="noopener noreferrer" title="{{ proj.demo_note or proj.demo_label }}">
                   {{ proj.demo_label }} ↗
@@ -158,6 +162,8 @@
 
           {% if proj.repo_status == 'public' and proj.repo_url %}
           <p class="print-repo-url print-only">Dépôt : {{ proj.repo_url }}</p>
+          {% elif proj.site_url %}
+          <p class="print-repo-url print-only">Site : <a href="{{ proj.site_url }}">{{ proj.site_label }}</a></p>
           {% elif proj.demo_url %}
           <p class="print-repo-url print-only">{{ proj.demo_label }} : {{ proj.demo_url }}</p>
           {% endif %}
