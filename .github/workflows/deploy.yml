@@ -39,6 +39,14 @@ jobs:
         with:
           path: dist
 
+      - name: Upload dist bundle for cross-repo publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-site
+          path: dist
+          include-hidden-files: true
+          retention-days: 1
+
   deploy:
     name: Deploy to GitHub Pages
     needs: build
@@ -50,3 +58,49 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  publish_root:
+    name: Publish dist to m4tbc/m4tbc.github.io
+    needs: build
+    if: ${{ github.repository != 'm4tbc/m4tbc.github.io' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download dist bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-site
+          path: dist
+
+      - name: Push dist to target root Pages repository
+        env:
+          PAGES_DEPLOY_TOKEN: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          TARGET_REPO: ${{ vars.PAGES_TARGET_REPO || 'm4tbc/m4tbc.github.io' }}
+          TARGET_BRANCH: ${{ vars.PAGES_TARGET_BRANCH || 'main' }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$PAGES_DEPLOY_TOKEN" ]; then
+            echo "PAGES_DEPLOY_TOKEN non défini : publication cross-repo ignorée."
+            exit 0
+          fi
+
+          git clone --depth 1 --branch "$TARGET_BRANCH" \
+            "https://x-access-token:${PAGES_DEPLOY_TOKEN}@github.com/${TARGET_REPO}.git" target_repo || {
+            mkdir -p target_repo
+            git -C target_repo init -b "$TARGET_BRANCH"
+            git -C target_repo remote add origin "https://x-access-token:${PAGES_DEPLOY_TOKEN}@github.com/${TARGET_REPO}.git"
+          }
+
+          find target_repo -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a dist/. target_repo/
+          touch target_repo/.nojekyll
+
+          cd target_repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Aucun changement à publier vers ${TARGET_REPO}."
+            exit 0
+          fi
+          git commit -m "deploy: sync site from ${GITHUB_REPOSITORY}@${SOURCE_SHA::7}"
+          git push origin "$TARGET_BRANCH"

@@ -482,7 +482,7 @@
             role,
             message,
             _gotcha: gotcha,
-            source: "m4tbc.github.io/cv",
+            source: "m4tbc.github.io",
             ts: new Date().toISOString(),
           }),
           signal: controller.signal,

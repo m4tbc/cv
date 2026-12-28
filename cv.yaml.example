@@ -5,7 +5,7 @@ meta:
   app_name: "cv-as-code"
   env: "prod"
   target: "Infra / DevOps / IaC"
-  site_url: "https://m4tbc.github.io/cv"
+  site_url: "https://m4tbc.github.io/"
   repo_url: "https://github.com/m4tbc/cv"
 
 profile:

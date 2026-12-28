@@ -1,6 +1,6 @@
 # Endpoint de contact anonyme (Cloudflare Worker)
 
-Ce guide fournit un **Cloudflare Worker minimal** permettant de recevoir les messages du formulaire `#contact-modal` de `https://m4tbc.github.io/cv` **sans jamais exposer d'adresse e-mail** côté client ni dans le dépôt Git.
+Ce guide fournit un **Cloudflare Worker minimal** permettant de recevoir les messages du formulaire `#contact-modal` de `https://m4tbc.github.io/` **sans jamais exposer d'adresse e-mail** côté client ni dans le dépôt Git.
 
 ## Fonctionnalités incluses
 
@@ -110,7 +110,7 @@ export default {
     const name = String(payload?.name || "").trim().slice(0, 120);
     const role = String(payload?.role || "").trim().slice(0, 160);
     const message = String(payload?.message || "").trim().slice(0, 3000);
-    const source = String(payload?.source || "m4tbc.github.io/cv").slice(0, 80);
+    const source = String(payload?.source || "m4tbc.github.io").slice(0, 80);
     const ts = String(payload?.ts || new Date().toISOString()).slice(0, 40);
 
     if (name.length < 2 || message.length < 5) {

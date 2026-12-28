@@ -1,18 +1,18 @@
-# CV-as-Code (`https://m4tbc.github.io/cv`)
+# CV-as-Code (`https://m4tbc.github.io/`)
 
-Générateur statique minimaliste en Python (**zéro Node.js, zéro framework front**) qui compile une source de vérité YAML (`cv.yaml`) en une interface web sobre façon console DevOps / Infra et en un CV imprimable **PDF / ATS-ready**.
+Générateur statique minimaliste en Python (**zéro Node.js, zéro framework front**) qui compile une source de vérité YAML (`cv.yaml`) en un portfolio DevOps/Infra et un CV imprimable **PDF Moderne (2 pages) & ATS**.
 
 ## Architecture
 
 ```text
-cv.yaml                    # Source de vérité unique (profil, expériences, études de cas, stack, formation)
-build.py                   # Compilateur statique Python (Jinja2 + horodatage UTC + copie static/)
-templates/index.html.j2    # Template HTML5 sémantique (écran sombre + en-tête ATS @media print)
+cv.yaml                    # Source de vérité unique (profil, expériences, portfolio, stack, diplômes, formations)
+build.py                   # Compilateur statique Python (Jinja2 + hash Git court + copie static/)
+templates/index.html.j2    # Template HTML5 sémantique (écran sombre + impression Moderne / ATS)
 static/
-├── style.css              # Thème sombre mat + feuille @media print fond blanc ATS
-└── app.js                 # JS vanilla : scroll-spy, filtres compétences/focus, pipeline export PDF
+├── style.css              # Thème sombre mat + feuille @media print (Moderne 2 pages & ATS)
+└── app.js                 # JS vanilla : scroll-spy, filtres, canvas Hero, modale Contact & Export PDF
 .github/workflows/
-└── deploy.yml             # CI/CD GitHub Actions -> GitHub Pages (artefact dist/)
+└── deploy.yml             # CI/CD GitHub Actions -> GitHub Pages (racine https://m4tbc.github.io/)
 dist/                      # Artefact statique généré (ignoré par Git)
 ```
 
@@ -30,21 +30,19 @@ python build.py
 python build.py --serve
 ```
 
-## Personnalisation
+## Déploiement sur la racine GitHub Pages (`https://m4tbc.github.io/`)
 
-1. Éditer `cv.yaml` et remplacer les placeholders entre `[CROCHETS]` (nom, email, téléphone, LinkedIn, dates/entreprises, détails de Squirly et formation).
-2. Recompiler avec `python build.py` et vérifier le rendu écran ainsi que l'aperçu d'impression (`Export PDF / ATS` → *Enregistrer en PDF*).
+Tous les assets (`./static/...`) utilisent des chemins relatifs compatibles avec la racine `/` comme avec un aperçu local. Deux modes de déploiement sont supportés par `.github/workflows/deploy.yml` :
 
-## Déploiement sur GitHub Pages
+### Option A — Héberger directement dans le dépôt `m4tbc/m4tbc.github.io` (recommandé, zéro secret)
+1. Créer ou renommer le dépôt GitHub en `m4tbc/m4tbc.github.io`.
+2. Dans **Settings → Pages → Build and deployment**, sélectionner **Source: GitHub Actions**.
+3. À chaque `push` sur `main`, le job `deploy` publie `dist/` directement sur `https://m4tbc.github.io/`.
 
-1. Créer un dépôt GitHub `cv` sous le compte `m4tbc` (ou renommer si besoin).
-2. Pousser le projet sur la branche `main` :
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "feat: initial cv-as-code skeleton"
-   git remote add origin git@github.com:m4tbc/cv.git
-   git push -u origin main
-   ```
-3. Dans **Settings → Pages → Build and deployment**, sélectionner **Source: GitHub Actions**.
-4. À chaque `push` sur `main` (ou déclenchement manuel via **Actions → Deploy CV-as-Code to GitHub Pages → Run workflow**), le site est compilé et publié sur `https://m4tbc.github.io/cv`.
+### Option B — Conserver les sources dans `m4tbc/cv` et publier `dist/` vers `m4tbc/m4tbc.github.io`
+1. Créer le dépôt public `m4tbc/m4tbc.github.io` avec **Settings → Pages → Source: Deploy from a branch (`main` / `/(root)`)**.
+2. Créer un **Fine-grained Personal Access Token** GitHub limité au dépôt `m4tbc/m4tbc.github.io` avec la permission **Contents: Read and write**.
+3. Dans `m4tbc/cv` → **Settings → Secrets and variables → Actions** :
+   - Ajouter le **Secret** `PAGES_DEPLOY_TOKEN` (valeur du token).
+   - *(Optionnel)* Variables `PAGES_TARGET_REPO` (défaut : `m4tbc/m4tbc.github.io`) et `PAGES_TARGET_BRANCH` (défaut : `main`).
+4. À chaque `push` sur `main`, le job `publish_root` synchronise automatiquement le contenu de `dist/` (avec `.nojekyll`) vers `m4tbc/m4tbc.github.io`. Si `PAGES_DEPLOY_TOKEN` n'est pas défini, ce job est simplement ignoré sans casser la CI.

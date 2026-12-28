@@ -92,6 +92,7 @@ def normalize_cv_data(raw: dict) -> dict:
         "app_name": "cv-as-code",
         "env": "prod",
         "target": "Infra / DevOps / IaC",
+        "site_url": "https://m4tbc.github.io/",
     }
     cv["meta"] = {**default_meta, **(cv.get("meta") or {})}
 
