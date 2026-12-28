@@ -272,16 +272,20 @@
   filterSkills();
 
   /* ------------------------------------------------------------------------
-     6. Impression PDF / ATS : ordre ATS classique + dépliage complet
-        Ordre écran : Hero -> Portfolio -> Description -> Expériences -> Stack -> Diplômes -> Formations
-        Ordre ATS   : En-tête -> Description -> Expériences -> Portfolio -> Stack -> Diplômes -> Formations
+     6. Impression PDF : Moderne (Sidebar 2 colonnes) ou ATS brut (1 colonne)
+        Dépliage complet avant impression et restauration exacte sur afterprint
      ------------------------------------------------------------------------ */
   const mainContainer = document.getElementById("main");
+  const printHeaderEl = mainContainer ? mainContainer.querySelector(".print-header") : null;
   const portfolioSection = document.getElementById("portfolio");
   const aboutSection = document.getElementById("about");
   const experiencesSection = document.getElementById("experiences");
+  const stackSection = document.getElementById("stack");
+  const diplomasSection = document.getElementById("diplomas");
+  const trainingsSection = document.getElementById("trainings");
   let cardsExpandedForPrint = [];
   let savedMainOrder = null;
+  let printModernGrid = null;
 
   function prepareForPrint() {
     if (cardsExpandedForPrint.length === 0) {
@@ -292,13 +296,39 @@
         }
       });
     }
-    if (!savedMainOrder && mainContainer && portfolioSection) {
+
+    if (!savedMainOrder && mainContainer) {
       savedMainOrder = Array.from(mainContainer.children);
-      if (aboutSection) {
-        mainContainer.insertBefore(aboutSection, portfolioSection);
-      }
-      if (experiencesSection) {
-        mainContainer.insertBefore(experiencesSection, portfolioSection);
+      const layout = document.body.getAttribute("data-print-layout") || "modern";
+
+      if (layout === "modern") {
+        printModernGrid = document.createElement("div");
+        printModernGrid.className = "print-modern-grid";
+
+        const sidebar = document.createElement("aside");
+        sidebar.className = "print-modern-sidebar";
+
+        const mainCol = document.createElement("div");
+        mainCol.className = "print-modern-main";
+
+        [printHeaderEl, stackSection, diplomasSection, trainingsSection].forEach((el) => {
+          if (el) sidebar.appendChild(el);
+        });
+
+        [aboutSection, experiencesSection, portfolioSection].forEach((el) => {
+          if (el) mainCol.appendChild(el);
+        });
+
+        printModernGrid.appendChild(sidebar);
+        printModernGrid.appendChild(mainCol);
+        mainContainer.insertBefore(printModernGrid, mainContainer.firstChild);
+      } else if (portfolioSection) {
+        if (aboutSection) {
+          mainContainer.insertBefore(aboutSection, portfolioSection);
+        }
+        if (experiencesSection) {
+          mainContainer.insertBefore(experiencesSection, portfolioSection);
+        }
       }
     }
   }
@@ -312,10 +342,14 @@
 
     if (savedMainOrder && mainContainer) {
       savedMainOrder.forEach((node) => {
-        if (node.parentNode === mainContainer) {
+        if (node) {
           mainContainer.appendChild(node);
         }
       });
+      if (printModernGrid && printModernGrid.parentNode === mainContainer) {
+        mainContainer.removeChild(printModernGrid);
+      }
+      printModernGrid = null;
       savedMainOrder = null;
     }
 
@@ -500,8 +534,12 @@
   function openModal() {
     if (!modal) return;
     const currentFocus = document.body.getAttribute("data-print-focus") || "all";
-    const radio = modal.querySelector(`input[name="export-focus"][value="${currentFocus}"]`);
-    if (radio) radio.checked = true;
+    const focusRadio = modal.querySelector(`input[name="export-focus"][value="${currentFocus}"]`);
+    if (focusRadio) focusRadio.checked = true;
+
+    const currentLayout = document.body.getAttribute("data-print-layout") || "modern";
+    const layoutRadio = modal.querySelector(`input[name="export-layout"][value="${currentLayout}"]`);
+    if (layoutRadio) layoutRadio.checked = true;
 
     resetExportTerminal();
     modal.hidden = false;
@@ -572,11 +610,14 @@
   async function runExportPipeline() {
     if (!modal || isRunningPipeline) return;
 
+    const layoutInput = modal.querySelector('input[name="export-layout"]:checked');
     const focusInput = modal.querySelector('input[name="export-focus"]:checked');
     const projectsInput = modal.querySelector('input[name="export-projects"]:checked');
+    const layout = layoutInput ? layoutInput.value : "modern";
     const focus = focusInput ? focusInput.value : "all";
     const includeProjects = projectsInput ? projectsInput.value : "yes";
 
+    const layoutLabel = layout === "ats" ? "ATS brut" : "Moderne (Sidebar)";
     const focusLabel =
       focus === "infra"
         ? "Infra & SysAdmin"
@@ -590,9 +631,10 @@
 
     const lines = [];
 
-    if (!(await runExportStep(lines, "[1/3] Parsing cv.yaml", 340, runId))) return;
+    if (!(await runExportStep(lines, "[1/3] Parsing cv.yaml", 520, runId))) return;
 
-    // Applique les filtres sur la vue imprimable (et cohérence DOM)
+    // Applique les filtres et le layout sur la vue imprimable (et cohérence DOM)
+    document.body.setAttribute("data-print-layout", layout);
     document.body.setAttribute("data-print-focus", focus);
     document.body.setAttribute("data-print-projects", includeProjects);
     applyScreenFocus(focus);
@@ -600,15 +642,19 @@
     if (
       !(await runExportStep(
         lines,
-        `[2/3] Applying profile (focus="${focusLabel}", projects=${includeProjects})`,
-        360,
+        `[2/3] Applying profile (layout="${layoutLabel}", focus="${focusLabel}", projects=${includeProjects})`,
+        540,
         runId
       ))
     ) {
       return;
     }
 
-    if (!(await runExportStep(lines, "[3/3] Rendering ATS print view", 320, runId))) return;
+    const renderStepLabel =
+      layout === "ats"
+        ? "[3/3] Rendering ATS print view"
+        : "[3/3] Rendering Modern Sidebar print view";
+    if (!(await runExportStep(lines, renderStepLabel, 500, runId))) return;
 
     if (ciStatus) {
       ciStatus.textContent = "passing ✓";
@@ -616,7 +662,7 @@
     }
 
     if (!exportReducedMotion) {
-      await wait(270);
+      await wait(440);
       if (runId !== exportRunId) return;
     }
 
