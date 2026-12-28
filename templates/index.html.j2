@@ -63,7 +63,7 @@
       </div>
     </div>
 
-    <!-- SECTION : HERO COMPACT -->
+    <!-- SECTION : HERO ÉPURÉ (sans bande de métriques) -->
     <section id="overview" class="section hero-section" data-section="overview">
       <div class="hero-content">
         <div class="hero-meta no-print">
@@ -126,56 +126,48 @@
           </button>
         </div>
       </div>
-
-      {% if cv.get('metrics') %}
-      <div class="metrics-strip no-print" aria-label="Repères clés">
-        {% for metric in cv.metrics %}
-        <div class="metric-item">
-          <span class="metric-item__label">{{ metric.label }}</span>
-          <strong class="metric-item__value">{{ metric.value }}</strong>
-          {% set metric_detail = metric.get('context') or metric.get('detail') %}
-          {% if metric_detail %}
-          <span class="metric-item__context">{{ metric_detail }}</span>
-          {% endif %}
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
     </section>
 
-    <!-- SECTION 1 (ÉCRAN) : PORTFOLIO -->
+    <!-- SECTION 1 (ÉCRAN) : PORTFOLIO (valeur métier en gros, nom en secondaire, logo à droite) -->
     <section id="portfolio" class="section section--projects" data-section="portfolio">
       <div class="section-head">
         <div class="section-head__text">
           <h2 class="section-title">Portfolio</h2>
-          <p class="section-subtitle no-print">Outillage concret, architecture sobre et retours d'expérience orientés prod.</p>
+          <p class="section-subtitle no-print">Survolez une carte pour l'aperçu, cliquez pour l'épingler ouverte.</p>
         </div>
       </div>
 
       <div class="projects-grid">
         {% for proj in cv.projects %}
         {% set proj_focus = proj.get('focus') or ['all', 'infra', 'devops'] %}
-        {% set proj_tagline = proj.get('angle') or proj.get('tagline') or '' %}
         {% set proj_tags = proj.get('stack') or proj.get('tags') or [] %}
         {% set proj_disclaimer = proj.get('disclaimer') or proj.get('legal_note') or '' %}
-        {% set has_details = proj.get('takeaway') or proj_disclaimer or proj.get('problem') or proj.get('architecture') or proj.get('outcomes') %}
-        <article class="glass-card project-card" data-focus-tags="{{ proj_focus | join(' ') }}">
-          <div class="project-card__top">
-            <div>
-              <h3 class="card-title">{{ proj.name }}</h3>
-              {% if proj_tagline %}
-              <p class="project-card__angle">{{ proj_tagline }}</p>
+        {% set has_details = proj.get('summary') or proj.get('takeaway') or proj_disclaimer or proj.get('problem') or proj.get('architecture') or proj.get('outcomes') %}
+        <article class="glass-card project-card" data-focus-tags="{{ proj_focus | join(' ') }}" data-expandable-project data-pinned="false">
+          <div class="project-card__header">
+            <div class="project-card__titles">
+              <h3 class="project-card__promise">{{ proj.headline }}</h3>
+              <div class="project-card__meta">
+                <span class="project-card__name">{{ proj.name }}</span>
+                {% if proj.repo_status == 'public' and proj.repo_url %}
+                <a class="repo-pill repo-pill--public no-print" href="{{ proj.repo_url }}" target="_blank" rel="noopener noreferrer">
+                  Repo GitHub ↗
+                </a>
+                {% elif proj.repo_status == 'private' %}
+                <span class="repo-pill repo-pill--private no-print" title="Code source privé — architecture et enseignements synthétisés">
+                  Synthèse (repo privé)
+                </span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="project-icon no-print" aria-hidden="true">
+              {% if proj.logo_src %}
+              <img src="{{ proj.logo_src }}?v={{ build.commit }}" alt="" class="project-icon__img" loading="lazy">
+              {% else %}
+              <span class="project-icon__fallback mono">{{ proj.logo_initials }}</span>
               {% endif %}
             </div>
-            {% if proj.repo_status == 'public' and proj.repo_url %}
-            <a class="repo-pill repo-pill--public no-print" href="{{ proj.repo_url }}" target="_blank" rel="noopener noreferrer">
-              Repo GitHub ↗
-            </a>
-            {% elif proj.repo_status == 'private' %}
-            <span class="repo-pill repo-pill--private no-print" title="Code source privé — architecture et enseignements synthétisés ci-dessous">
-              Synthèse (repo privé)
-            </span>
-            {% endif %}
           </div>
 
           {% if proj.repo_status == 'public' and proj.repo_url %}
@@ -183,26 +175,34 @@
           {% endif %}
 
           {% if proj.get('summary') %}
-          <p class="project-card__summary">{{ proj.summary }}</p>
+          <p class="project-card__preview">{{ proj.summary }}</p>
           {% endif %}
 
           {% if proj_tags %}
           <div class="tag-list tag-list--compact">
             {% for tag in proj_tags %}
-            <span class="tag mono">{{ tag }}</span>
+            <span class="tag mono{% if loop.index > 3 %} tag--extra{% endif %}">{{ tag }}</span>
             {% endfor %}
+            {% if proj_tags | length > 3 %}
+            <span class="tag tag--more mono no-print">+{{ (proj_tags | length) - 3 }}</span>
+            {% endif %}
           </div>
           {% endif %}
 
           {% if has_details %}
           <details class="accordion project-details">
             <summary class="accordion__toggle no-print">
-              <span class="toggle-label-closed">Architecture &amp; enseignements</span>
-              <span class="toggle-label-open">Masquer</span>
+              <span class="toggle-label-closed">Voir les détails</span>
+              <span class="toggle-label-open">Cliquer pour épingler</span>
+              <span class="toggle-label-pinned">Épinglé · Replier</span>
               <span class="chevron" aria-hidden="true">⌄</span>
             </summary>
 
             <div class="accordion__body">
+              {% if proj.get('angle') %}
+              <p class="project-details__angle">{{ proj.angle }}</p>
+              {% endif %}
+
               {% if proj.get('summary') %}
               <p class="project-details__full-summary no-print">{{ proj.summary }}</p>
               {% endif %}
@@ -304,12 +304,12 @@
       </p>
     </section>
 
-    <!-- SECTION 3 (ÉCRAN — 1RE EN PRINT ATS) : EXPÉRIENCES (CV secondaire, repliées par défaut) -->
+    <!-- SECTION 3 (ÉCRAN — 1RE EN PRINT ATS) : EXPÉRIENCES avec logos d'organisation -->
     <section id="experiences" class="section" data-section="experiences">
       <div class="section-head">
         <div class="section-head__text">
           <h2 class="section-title">Expériences</h2>
-          <p class="section-subtitle no-print">Parcours détaillé (toutes les fiches sont incluses dans l'export PDF / ATS).</p>
+          <p class="section-subtitle no-print">Parcours détaillé (intégralement inclus dans l'export PDF / ATS).</p>
         </div>
 
         <div class="section-controls no-print">
@@ -334,17 +334,26 @@
           <div class="timeline-marker no-print" aria-hidden="true"></div>
           <div class="glass-card exp-card">
             <div class="exp-card__head">
-              <div>
-                <h3 class="card-title">{{ exp.role }}</h3>
-                {% if exp_org or exp.get('location') %}
-                <p class="card-org">
-                  {{ exp_org }}
-                  {% if exp.get('location') %}
-                  <span class="dot-sep">·</span>
-                  <span>{{ exp.location }}</span>
+              <div class="exp-card__identity">
+                <div class="org-badge no-print" aria-hidden="true">
+                  {% if exp.org_logo_src %}
+                  <img src="{{ exp.org_logo_src }}?v={{ build.commit }}" alt="{{ exp_org }}" class="org-badge__img" loading="lazy">
+                  {% else %}
+                  <span class="org-badge__initials mono">{{ exp.org_initials }}</span>
                   {% endif %}
-                </p>
-                {% endif %}
+                </div>
+                <div>
+                  <h3 class="card-title">{{ exp.role }}</h3>
+                  {% if exp_org or exp.get('location') %}
+                  <p class="card-org">
+                    {{ exp_org }}
+                    {% if exp.get('location') %}
+                    <span class="dot-sep">·</span>
+                    <span>{{ exp.location }}</span>
+                    {% endif %}
+                  </p>
+                  {% endif %}
+                </div>
               </div>
               {% if exp.get('period') %}
               <span class="date-pill mono">{{ exp.period }}</span>
@@ -385,7 +394,7 @@
       </div>
     </section>
 
-    <!-- SECTION 4 : FORMATION -->
+    <!-- SECTION 4 : FORMATION (avec liens officiels RNCP) -->
     <section id="education" class="section" data-section="education">
       <div class="section-head">
         <div class="section-head__text">
@@ -398,10 +407,23 @@
         {% set edu_org = edu.get('org') or edu.get('institution') or '' %}
         {% set edu_period = edu.get('year') or edu.get('period') or '' %}
         <article class="glass-card edu-card">
-          {% if edu_period %}
-          <span class="date-pill mono">{{ edu_period }}</span>
-          {% endif %}
-          <h3 class="card-title">{{ edu.title }}</h3>
+          <div class="edu-card__top">
+            {% if edu_period %}
+            <span class="date-pill mono">{{ edu_period }}</span>
+            {% endif %}
+            {% if edu.get('url') %}
+            <a class="edu-link no-print" href="{{ edu.url }}" target="_blank" rel="noopener noreferrer" title="Consulter la fiche officielle RNCP">
+              Fiche RNCP ↗
+            </a>
+            {% endif %}
+          </div>
+          <h3 class="card-title">
+            {% if edu.get('url') %}
+            <a class="edu-title-link" href="{{ edu.url }}" target="_blank" rel="noopener noreferrer">{{ edu.title }}</a>
+            {% else %}
+            {{ edu.title }}
+            {% endif %}
+          </h3>
           {% if edu_org %}
           <p class="card-org">{{ edu_org }}</p>
           {% endif %}

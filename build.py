@@ -61,6 +61,28 @@ def slugify(text: str) -> str:
     return slug or "group"
 
 
+def resolve_asset_logo(folder: str, slug: str) -> str:
+    """Cherche static/assets/<folder>/<slug>.(svg|png|webp) et renvoie le chemin relatif web."""
+    clean = slugify(slug) if slug else ""
+    if not clean:
+        return ""
+    base = STATIC_DIR / "assets" / folder
+    for ext in (".svg", ".png", ".webp"):
+        candidate = base / f"{clean}{ext}"
+        if candidate.is_file():
+            return f"./static/assets/{folder}/{clean}{ext}"
+    return ""
+
+
+def make_initials(text: str, fallback: str = "•") -> str:
+    words = [w for w in re.split(r"[^A-Za-zÀ-ÿ0-9]+", text or "") if w]
+    if not words:
+        return fallback
+    if len(words) == 1:
+        return words[0][:2].upper()
+    return (words[0][0] + words[1][0]).upper()
+
+
 def normalize_cv_data(raw: dict) -> dict:
     """Normalise cv.yaml (sans modifier le fichier source) pour le rendu Jinja2."""
     cv = dict(raw)
@@ -114,12 +136,36 @@ def normalize_cv_data(raw: dict) -> dict:
             )
     cv["skills"] = normalized_skills
 
-    # 4. Projets / Portfolio : normalise repo_url et repo_status (public | private)
+    # 4. Expériences : résolution sécurisée du logo d'organisation + fallback initiales
+    normalized_experiences = []
+    for exp in cv.get("experiences") or []:
+        if not isinstance(exp, dict):
+            continue
+        item = dict(exp)
+        org_label = str(item.get("org") or item.get("company") or "")
+        org_slug = str(item.get("org_logo") or slugify(org_label.split("(")[0]))
+        item["org_logo_src"] = resolve_asset_logo("orgs", org_slug)
+        item["org_initials"] = str(item.get("org_initials") or make_initials(org_label, "OP"))[:3]
+        normalized_experiences.append(item)
+    cv["experiences"] = normalized_experiences
+
+    # 5. Projets / Portfolio : promesse (headline), logo SVG/image local et statut repo
     normalized_projects = []
     for proj in cv.get("projects") or []:
         if not isinstance(proj, dict):
             continue
         item = dict(proj)
+        name = str(item.get("name") or "Projet")
+        item["headline"] = str(
+            item.get("headline")
+            or item.get("tagline")
+            or item.get("angle")
+            or name
+        ).strip()
+        logo_slug = str(item.get("logo") or slugify(name.split("/")[0]))
+        item["logo_src"] = resolve_asset_logo("projects", logo_slug)
+        item["logo_initials"] = make_initials(name, "PR")[:2]
+
         repo_url = str(item.get("repo_url") or "").strip()
         raw_status = str(item.get("repo_status") or "").strip().lower()
         if raw_status in ("public", "private"):

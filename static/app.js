@@ -167,6 +167,59 @@
   filterSkills();
 
   /* ------------------------------------------------------------------------
+     4b. Cartes Portfolio : hover fluide + clic persistant (épinglage)
+     ------------------------------------------------------------------------ */
+  const canHover =
+    window.matchMedia &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const projectCards = Array.from(document.querySelectorAll("[data-expandable-project]"));
+
+  projectCards.forEach((card) => {
+    const details = card.querySelector("details.project-details");
+    const summary = details ? details.querySelector("summary") : null;
+    if (!details || !summary) return;
+
+    let hoverTimer = null;
+
+    if (canHover) {
+      card.addEventListener("mouseenter", () => {
+        if (card.getAttribute("data-pinned") === "true") return;
+        hoverTimer = window.setTimeout(() => {
+          details.open = true;
+        }, 120);
+      });
+
+      card.addEventListener("mouseleave", () => {
+        if (hoverTimer) {
+          window.clearTimeout(hoverTimer);
+          hoverTimer = null;
+        }
+        if (card.getAttribute("data-pinned") !== "true") {
+          details.open = false;
+        }
+      });
+    }
+
+    summary.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      if (hoverTimer) {
+        window.clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+      const isPinned = card.getAttribute("data-pinned") === "true";
+      if (isPinned) {
+        // Déjà épinglé -> désépingler et replier
+        card.setAttribute("data-pinned", "false");
+        details.open = false;
+      } else {
+        // Fermé ou ouvert simplement au survol -> ouvrir et épingler
+        card.setAttribute("data-pinned", "true");
+        details.open = true;
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------------------
      5. Impression PDF / ATS : ordre ATS classique + dépliage des accordéons
      ------------------------------------------------------------------------ */
   const mainContainer = document.getElementById("main");

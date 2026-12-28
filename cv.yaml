@@ -13,20 +13,6 @@ profile:
     réseaux, conteneurisation et supervision, complété par une pratique pragmatique
     de l'automatisation et de l'orchestration IA pour accélérer l'outillage et la fiabilité.
 
-metrics:
-  - label: "Expérience IT"
-    value: "10 ans"
-    context: "5 ans MCO / Cloud / IaC"
-  - label: "Mode"
-    value: "Full Remote"
-    context: "Équipes & projets FR / EN"
-  - label: "Hygiène LLM"
-    value: "RAM-only"
-    context: "llmanon (0 écriture disque)"
-  - label: "Format"
-    value: "CV-as-Code"
-    context: "YAML + GitHub Actions"
-
 skills:
   OS & Infra:
     - "Linux (Debian, Ubuntu, RHEL/CentOS, ARM64)"
@@ -51,6 +37,8 @@ skills:
 experiences:
   - role: "Ingénieur Cloud / DevOps"
     org: "Accenture (comptes stratégiques — secteurs anonymisés)"
+    org_logo: "accenture"
+    org_initials: "AC"
     period: "2022 – 2026"
     focus: ["all", "infra", "devops"]
     summary: >
@@ -61,6 +49,8 @@ experiences:
       - "Supervision et diagnostic N2/N3 (Prometheus, Grafana, Datadog), coordination PRA/DRP et refonte documentaire / runbooks."
   - role: "Administrateur Systèmes & Réseaux"
     org: "INRAE"
+    org_logo: "inrae"
+    org_initials: "IN"
     period: "2020 – 2022"
     focus: ["all", "infra"]
     summary: >
@@ -71,6 +61,8 @@ experiences:
       - "Administration switchs HP, règles de sécurité, supervision Centreon et incidents N2/N3."
   - role: "Administrateur Systèmes & Réseaux"
     org: "APRR"
+    org_logo: "aprr"
+    org_initials: "AP"
     period: "2017 – 2019"
     focus: ["all", "infra"]
     summary: >
@@ -81,6 +73,8 @@ experiences:
       - "Rédaction de procédures d'exploitation et documentations techniques."
   - role: "Combattant d'Infanterie"
     org: "13e Bataillon de Chasseurs Alpins (Chambéry)"
+    org_logo: "armee-de-terre"
+    org_initials: "13"
     period: "2012 – 2016"
     focus: ["all", "infra"]
     summary: "Rigueur opérationnelle, travail en équipe et gestion du stress en situation critique."
@@ -89,6 +83,8 @@ experiences:
 
 projects:
   - name: "AnonLLM / llmanon"
+    headline: "Outil local d'anonymisation de prompts LLM en mémoire vive"
+    logo: "llmanon"
     angle: "Hygiène de données & pragmatisme sécurité"
     stack: ["Python", "Tkinter", "Regex", "RAM-only"]
     summary: >
@@ -97,6 +93,8 @@ projects:
       masquage manuel et réhydratation en un passage.
     takeaway: "Les regex seules ne suffisent pas sur du code réel : garder un contrôle manuel et un garde-fou de relecture."
   - name: "pl4tform (Homelab ARM64 / Ops)"
+    headline: "Infrastructure auto-hébergée zéro-trust, observée et automatisée sur ARM64"
+    logo: "pl4tform"
     angle: "Architecture & SRE"
     stack: ["Raspberry Pi 5", "Docker", "WireGuard", "VictoriaMetrics", "CrowdSec"]
     summary: >
@@ -105,6 +103,8 @@ projects:
       Grafana, Alertmanager), bot d'ops et backups chiffrés/rétention.
     disclaimer: "Usage strictement personnel / expérimental ; contenus limités à des médias personnels ou libres de droits."
   - name: "Squirly"
+    headline: "PWA local-first de suivi libéral avec licences Edge & webhooks Stripe"
+    logo: "squirly"
     angle: "Produit, Local-First & Edge"
     stack: ["React", "TypeScript", "IndexedDB", "Cloudflare Workers", "Stripe"]
     summary: >
@@ -117,9 +117,12 @@ education:
   - title: "Licence Pro ASR (VAE)"
     org: "Enseignement supérieur"
     year: "2025"
+    url: "https://www.francecompetences.fr/recherche/rncp/40102/"
   - title: "BTS SIO SISR"
     org: "Enseignement supérieur"
     year: "2019"
+    url: "https://www.francecompetences.fr/recherche/rncp/35340/"
   - title: "Titre Pro TAI"
     org: "Formation professionnelle"
     year: "2017"
+    url: "https://www.francecompetences.fr/recherche/rncp/37681/"
