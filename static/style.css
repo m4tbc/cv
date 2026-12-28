@@ -801,19 +801,28 @@ a {
   display: none;
 }
 
-/* ---------- Projets : Grille compacte 3 colonnes ---------- */
+/* ---------- Projets : Grille 2x2 à hauteur strictement harmonisée ---------- */
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+  align-items: stretch;
 }
 
 .project-card {
-  padding: 1.3rem 1.35rem;
+  padding: 1.35rem 1.45rem;
   display: flex;
   flex-direction: column;
+  min-height: 172px;
+  height: 100%;
+}
+
+/* Quand une carte est dépliée, les voisines gardent leur hauteur de repos sans s'étirer */
+.projects-grid.has-expanded-card .project-card:not([data-expanded="true"]),
+.projects-grid:has(.project-card[data-expanded="true"]) .project-card:not([data-expanded="true"]) {
+  height: auto;
+  align-self: start;
 }
 
 .project-card__header {
@@ -835,6 +844,11 @@ a {
   line-height: 1.32;
   letter-spacing: -0.018em;
   color: #f3f7fb;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(1.32em * 2);
 }
 
 .project-card__meta {
@@ -925,6 +939,8 @@ a {
 }
 
 .project-card > .tag-list {
+  margin-top: auto;
+  padding-top: 0.85rem;
   margin-bottom: 0;
 }
 
@@ -1343,11 +1359,22 @@ a {
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 880px) {
+@media (max-width: 780px) {
   .projects-grid {
     grid-template-columns: 1fr;
   }
 
+  .project-card {
+    min-height: 0;
+    height: auto;
+  }
+
+  .project-card__promise {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 880px) {
   .nav-wrap {
     padding: 0.7rem 0.85rem 0.35rem;
   }
@@ -1524,8 +1551,16 @@ a {
   }
 
   .project-card__promise {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+    min-height: 0 !important;
     font-size: 10.2pt !important;
     color: #111827 !important;
+  }
+
+  .project-card {
+    min-height: 0 !important;
   }
 
   .project-card__name {

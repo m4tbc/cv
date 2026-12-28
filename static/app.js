@@ -60,6 +60,7 @@
   const HOVER_CLOSE_DELAY = 240;
 
   const expandableCards = Array.from(document.querySelectorAll("[data-expandable-card]"));
+  const projectsGrid = document.querySelector(".projects-grid");
   const projectCards = expandableCards.filter(
     (card) => card.getAttribute("data-expandable-card") === "project"
   );
@@ -67,6 +68,14 @@
     (card) => card.getAttribute("data-expandable-card") === "experience"
   );
   const toggleAllExpBtn = document.getElementById("toggle-all-exp");
+
+  function syncProjectsGridState() {
+    if (!projectsGrid) return;
+    const anyExpanded = projectCards.some(
+      (c) => c.getAttribute("data-expanded") === "true"
+    );
+    projectsGrid.classList.toggle("has-expanded-card", anyExpanded);
+  }
 
   function setCardState(card, expanded, pinned) {
     card.setAttribute("data-expanded", String(expanded));
@@ -77,6 +86,9 @@
     const drawer = card.querySelector(".card-drawer");
     if (drawer) {
       drawer.setAttribute("aria-hidden", String(!expanded));
+    }
+    if (card.getAttribute("data-expandable-card") === "project") {
+      syncProjectsGridState();
     }
   }
 
