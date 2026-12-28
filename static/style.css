@@ -459,6 +459,19 @@ a:hover {
   text-decoration: none;
 }
 
+.contact-chip--accent {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: var(--accent-soft);
+}
+
+.contact-chip--disabled {
+  font-family: var(--font-sans);
+  color: var(--text-muted);
+  border-style: dashed;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
 .contact-chip__k {
   font-size: 0.68rem;
   color: var(--text-muted);
@@ -695,6 +708,22 @@ a:hover {
 .project-block p {
   margin: 0;
   font-size: 0.92rem;
+}
+
+.takeaway-note {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.84rem;
+  color: var(--text);
+  background: var(--bg);
+  border-left: 2px solid var(--accent);
+  border-radius: 4px;
+}
+
+.takeaway-note strong {
+  font-size: 0.72rem;
+  color: var(--accent);
+  letter-spacing: 0.04em;
 }
 
 .legal-note {
@@ -1213,6 +1242,18 @@ a:hover {
   .impact-list li {
     color: #111827 !important;
     font-size: 9.2pt !important;
+  }
+
+  .takeaway-note {
+    background: transparent !important;
+    border-left: 1.5pt solid #4b5563 !important;
+    color: #1f2937 !important;
+    font-size: 8.5pt !important;
+    padding: 2pt 6pt !important;
+  }
+
+  .takeaway-note strong {
+    color: #111827 !important;
   }
 
   .legal-note {

@@ -6,9 +6,11 @@ from __future__ import annotations
 import argparse
 import http.server
 import os
+import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -53,8 +55,70 @@ def load_cv_data(path: Path) -> dict:
     return data
 
 
+def slugify(text: str) -> str:
+    norm = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    slug = re.sub(r"[^a-z0-9]+", "-", norm.lower()).strip("-")
+    return slug or "group"
+
+
+def normalize_cv_data(raw: dict) -> dict:
+    """Normalise cv.yaml (sans modifier le fichier source) pour le rendu Jinja2."""
+    cv = dict(raw)
+
+    # 1. Métadonnées par défaut si absentes de cv.yaml
+    default_meta = {
+        "app_name": "cv-as-code",
+        "env": "prod",
+        "target": "Infra / DevOps / IaC",
+    }
+    cv["meta"] = {**default_meta, **(cv.get("meta") or {})}
+
+    # 2. Profil : headline + statut du formulaire de contact anonyme (zéro email/téléphone)
+    profile = dict(cv.get("profile") or {})
+    profile["headline"] = profile.get("headline") or profile.get("role") or ""
+    contact_url = str(profile.get("contact_form_url") or "").strip()
+    is_placeholder = (
+        not contact_url
+        or "[" in contact_url
+        or "]" in contact_url
+        or "placeholder" in contact_url.lower()
+    )
+    profile["contact_form_ready"] = not is_placeholder
+    cv["profile"] = profile
+
+    # 3. Compétences : accepte un mapping {Catégorie: [items]} ou une liste structurée
+    raw_skills = cv.get("skills")
+    normalized_skills = []
+    if isinstance(raw_skills, dict):
+        for category, items in raw_skills.items():
+            normalized_skills.append(
+                {
+                    "id": slugify(str(category)),
+                    "category": str(category),
+                    "description": "",
+                    "items": list(items or []),
+                }
+            )
+    elif isinstance(raw_skills, list):
+        for group in raw_skills:
+            if not isinstance(group, dict):
+                continue
+            cat = str(group.get("category") or "Autres")
+            normalized_skills.append(
+                {
+                    "id": str(group.get("id") or slugify(cat)),
+                    "category": cat,
+                    "description": str(group.get("description") or ""),
+                    "items": list(group.get("items") or []),
+                }
+            )
+    cv["skills"] = normalized_skills
+
+    return cv
+
+
 def build_site(output_dir: Path = DIST_DIR) -> Path:
-    cv = load_cv_data(DATA_FILE)
+    cv = normalize_cv_data(load_cv_data(DATA_FILE))
     now_utc = datetime.now(timezone.utc)
     build_info = {
         "timestamp_utc": now_utc.strftime("%Y-%m-%d %H:%M UTC"),
