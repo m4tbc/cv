@@ -1997,11 +1997,11 @@ a {
   }
 
   /* ------------------------------------------------------------------------
-     Mode Moderne (Sidebar 2 pages A4 plein bord, épuré) — par défaut
+     Mode Moderne : Page 1 CV complet + Sidebar plein bord | Page 2 Portfolio pleine largeur
      ------------------------------------------------------------------------ */
   body[data-print-layout="modern"] {
     page: modern;
-    font-size: 9.5pt !important;
+    font-size: 9.2pt !important;
   }
 
   body[data-print-layout="modern"],
@@ -2010,25 +2010,9 @@ a {
     print-color-adjust: exact !important;
   }
 
-  /* Fond de sidebar pleine hauteur/bord gauche répété sur chaque page A4 */
-  body[data-print-layout="modern"]::after {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 74mm;
-    background: #f1f5f9 !important;
-    border-top: 3pt solid #0284c7 !important;
-    border-right: 0.75pt solid #dbe3ee !important;
-    z-index: 0;
-    pointer-events: none;
-  }
-
   body[data-print-layout="modern"] .page-container {
     display: block !important;
     position: relative;
-    z-index: 1;
     gap: 0 !important;
   }
 
@@ -2037,7 +2021,8 @@ a {
     width: 100% !important;
   }
 
-  body[data-print-layout="modern"] .print-modern-page {
+  /* Page 1 : Grille 2 colonnes (Sidebar 74mm plein bord | Expériences à droite) */
+  body[data-print-layout="modern"] .print-modern-page--1 {
     display: grid !important;
     grid-template-columns: 74mm minmax(0, 1fr) !important;
     column-gap: 6mm !important;
@@ -2045,65 +2030,79 @@ a {
     width: 100% !important;
     height: 296.4mm !important;
     box-sizing: border-box !important;
-  }
-
-  body[data-print-layout="modern"] .print-modern-page--1 {
+    overflow: hidden !important;
     break-after: page !important;
     page-break-after: always !important;
   }
 
+  /* Page 2 : Pleine largeur (100 %), aucune sidebar ni fond 74mm */
   body[data-print-layout="modern"] .print-modern-page--2 {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 296.4mm !important;
+    padding: 10.5mm 11mm 9.5mm !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
     break-after: auto !important;
     page-break-after: auto !important;
   }
 
-  /* Sidebar sobre plein bord à gauche */
+  /* Si Portfolio exclu (CV synthétique) : 1 seule page propre */
+  body[data-print-layout="modern"][data-print-projects="no"] .print-modern-page--1 {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  body[data-print-layout="modern"][data-print-projects="no"] .print-modern-page--2 {
+    display: none !important;
+  }
+
+  /* Sidebar plein bord haut/bas/gauche — uniquement sur Page 1 */
   body[data-print-layout="modern"] .print-modern-sidebar {
-    background: transparent !important;
+    background: #f1f5f9 !important;
     border: none !important;
+    border-top: 3pt solid #0284c7 !important;
+    border-right: 0.75pt solid #dbe3ee !important;
     border-radius: 0 !important;
-    padding: 9.5mm 6mm 9.5mm 7mm !important;
+    padding: 7.5mm 5.5mm 7mm 6.5mm !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 13pt !important;
+    gap: 8pt !important;
     min-width: 0 !important;
     height: 100% !important;
     box-sizing: border-box !important;
   }
 
-  body[data-print-layout="modern"] .print-modern-sidebar--p2 {
-    gap: 16pt !important;
-  }
-
   body[data-print-layout="modern"] .print-modern-sidebar .print-header {
-    padding-bottom: 9pt !important;
+    padding-bottom: 6pt !important;
     margin-bottom: 0 !important;
     border-bottom: 0.75pt solid #cbd5e1 !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .print-header__top {
     flex-direction: column !important;
-    gap: 5pt !important;
+    gap: 3.5pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .print-header__name {
     font-size: 13.4pt !important;
     letter-spacing: -0.025em;
     white-space: nowrap;
-    line-height: 1.15;
+    line-height: 1.14;
     color: #0f172a !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .print-header__role {
     font-size: 7.35pt !important;
     letter-spacing: -0.015em;
-    line-height: 1.32 !important;
+    line-height: 1.3 !important;
     white-space: nowrap;
     color: #0369a1 !important;
-    margin-top: 2.5pt !important;
+    margin-top: 2pt !important;
   }
 
-  /* Page 1 sidebar : aucune URL (ni LinkedIn ni GitHub) */
+  /* Sidebar Page 1 : aucune URL (ni LinkedIn ni GitHub) */
   body[data-print-layout="modern"] .print-modern-sidebar .print-contact--linkedin,
   body[data-print-layout="modern"] .print-modern-sidebar .print-contact--github {
     display: none !important;
@@ -2111,37 +2110,37 @@ a {
 
   body[data-print-layout="modern"] .print-modern-sidebar .print-header__contacts {
     text-align: left !important;
-    font-size: 7.9pt !important;
+    font-size: 7.5pt !important;
     color: #475569 !important;
-    line-height: 1.45 !important;
-    padding-top: 4.5pt !important;
+    line-height: 1.38 !important;
+    padding-top: 3.5pt !important;
     border-top: 0.5pt dashed #cbd5e1 !important;
     width: 100%;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .section-head {
-    margin-bottom: 6pt !important;
-    padding-bottom: 3pt !important;
+    margin-bottom: 3.8pt !important;
+    padding-bottom: 2pt !important;
     border-bottom: 0.75pt solid #cbd5e1 !important;
     break-after: avoid;
     page-break-after: avoid;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .section-title {
-    font-size: 8.5pt !important;
+    font-size: 8pt !important;
     letter-spacing: 0.08em !important;
     color: #0369a1 !important;
   }
 
-  /* Stack technique en page 1 : texte sobre et aéré, zéro bulle ni cadre */
+  /* Stack technique : texte sobre sans bulles blanches ni bleues */
   body[data-print-layout="modern"] .print-modern-sidebar .skills-grid {
     grid-template-columns: 1fr !important;
-    gap: 9.5pt !important;
+    gap: 5pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .skill-card {
     background: transparent !important;
-    padding-bottom: 8.5pt !important;
+    padding-bottom: 4.5pt !important;
     border-bottom: 0.5pt solid #dbe3ee !important;
     break-inside: avoid;
     page-break-inside: avoid;
@@ -2153,10 +2152,10 @@ a {
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .skill-card__title {
-    font-size: 8.5pt !important;
+    font-size: 7.8pt !important;
     font-weight: 600 !important;
     color: #0f172a !important;
-    margin-bottom: 3.5pt !important;
+    margin-bottom: 1.8pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .skill-card__desc {
@@ -2167,7 +2166,7 @@ a {
     display: flex !important;
     flex-direction: column !important;
     margin-top: 0 !important;
-    gap: 3.2pt !important;
+    gap: 1.4pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .tag {
@@ -2176,28 +2175,27 @@ a {
     border: none !important;
     border-radius: 0 !important;
     color: #334155 !important;
-    font-size: 7.9pt !important;
-    line-height: 1.42 !important;
+    font-size: 7.15pt !important;
+    line-height: 1.32 !important;
     padding: 0 !important;
   }
 
-  /* Page 2 sidebar : Diplômes & Formations bien aérés */
+  /* Diplômes & Formations dans la sidebar Page 1 */
   body[data-print-layout="modern"] .print-modern-sidebar .edu-grid {
-    gap: 8pt !important;
+    gap: 3.2pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .trainings-grid {
-    gap: 9.5pt !important;
+    gap: 3.8pt !important;
   }
 
-  /* Diplômes : sans Enseignement supérieur / Formation pro, année sur la même ligne */
   body[data-print-layout="modern"] .print-modern-sidebar .edu-card,
   body[data-print-layout="modern"] .print-modern-sidebar .training-card {
     background: transparent !important;
     flex-direction: row !important;
     align-items: baseline !important;
     justify-content: space-between !important;
-    gap: 7pt !important;
+    gap: 6pt !important;
     width: 100% !important;
     break-inside: avoid;
     page-break-inside: avoid;
@@ -2215,16 +2213,16 @@ a {
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .date-pill {
-    font-size: 7.6pt !important;
+    font-size: 7.1pt !important;
     color: #0369a1 !important;
     font-weight: 600 !important;
   }
 
   body[data-print-layout="modern"] .print-modern-sidebar .edu-card .card-title,
   body[data-print-layout="modern"] .print-modern-sidebar .training-card .card-title {
-    font-size: 8.4pt !important;
+    font-size: 7.6pt !important;
     font-weight: 600 !important;
-    line-height: 1.4 !important;
+    line-height: 1.28 !important;
     color: #0f172a !important;
     margin-top: 0 !important;
     flex: 1 1 auto;
@@ -2236,37 +2234,12 @@ a {
     color: #1e293b !important;
   }
 
-  /* Lien GitHub minimaliste en bas de la sidebar (Page 2 uniquement) */
-  body[data-print-layout="modern"] .print-sidebar-github {
-    display: block !important;
-    margin-top: auto !important;
-    padding-top: 9pt !important;
-    border-top: 0.6pt solid #cbd5e1 !important;
-  }
-
-  body[data-print-layout="modern"] .print-sidebar-github__link {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 6pt !important;
-    font-size: 8.3pt !important;
-    font-weight: 600 !important;
-    color: #0f172a !important;
-    text-decoration: none !important;
-  }
-
-  body[data-print-layout="modern"] .print-sidebar-github__icon {
-    width: 13pt !important;
-    height: 13pt !important;
-    flex-shrink: 0;
-    color: #334155 !important;
-  }
-
-  /* Contenu principal à droite : accroche, expériences (p1), portfolio synthétique (p2) */
+  /* Colonne droite Page 1 : Accroche + toutes les Expériences */
   body[data-print-layout="modern"] .print-modern-main {
-    padding: 9.5mm 9mm 9.5mm 0 !important;
+    padding: 8mm 8.5mm 7mm 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 11.5pt !important;
+    gap: 9.5pt !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
   }
@@ -2276,35 +2249,37 @@ a {
     border: 0.5pt solid #e2e8f0 !important;
     border-left: 2.2pt solid #0284c7 !important;
     border-radius: 0 5pt 5pt 0 !important;
-    padding: 7pt 9pt !important;
+    padding: 6.5pt 8.5pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-main .about-summary {
-    font-size: 8.8pt !important;
-    line-height: 1.46 !important;
+    font-size: 8.5pt !important;
+    line-height: 1.42 !important;
     color: #1e293b !important;
   }
 
-  body[data-print-layout="modern"] .print-modern-main .section-head {
-    margin-bottom: 6.5pt !important;
+  body[data-print-layout="modern"] .print-modern-main .section-head,
+  body[data-print-layout="modern"] .print-modern-page--2 .section-head {
+    margin-bottom: 6pt !important;
     padding-bottom: 3pt !important;
     border-bottom: 1pt solid #e2e8f0 !important;
     break-after: avoid;
     page-break-after: avoid;
   }
 
-  body[data-print-layout="modern"] .print-modern-main .section-title {
-    font-size: 9.8pt !important;
+  body[data-print-layout="modern"] .print-modern-main .section-title,
+  body[data-print-layout="modern"] .print-modern-page--2 .section-title {
+    font-size: 9.6pt !important;
     letter-spacing: 0.06em !important;
     color: #0f172a !important;
   }
 
   body[data-print-layout="modern"] .print-modern-main .timeline {
-    gap: 9pt !important;
+    gap: 7.5pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-main .timeline-item {
-    padding-bottom: 8pt !important;
+    padding-bottom: 6.5pt !important;
     border-bottom: 0.5pt solid #e2e8f0 !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
@@ -2316,12 +2291,12 @@ a {
   }
 
   body[data-print-layout="modern"] .print-modern-main .exp-card .card-title {
-    font-size: 9.8pt !important;
+    font-size: 9.5pt !important;
     color: #0f172a !important;
   }
 
   body[data-print-layout="modern"] .print-modern-main .exp-card .card-org {
-    font-size: 8.3pt !important;
+    font-size: 8.1pt !important;
     color: #475569 !important;
   }
 
@@ -2330,23 +2305,23 @@ a {
     border: 0.5pt solid #bae6fd !important;
     color: #0369a1 !important;
     border-radius: 9999px !important;
-    padding: 1pt 5.8pt !important;
-    font-size: 7.5pt !important;
+    padding: 0.9pt 5.5pt !important;
+    font-size: 7.3pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-main .exp-summary {
-    font-size: 8.5pt !important;
+    font-size: 8.2pt !important;
     color: #334155 !important;
-    margin-top: 3pt !important;
+    margin-top: 2.2pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-main .bullet-list {
-    gap: 2.5pt !important;
+    gap: 2pt !important;
   }
 
   body[data-print-layout="modern"] .print-modern-main .bullet-list li {
-    font-size: 8.4pt !important;
-    line-height: 1.4 !important;
+    font-size: 8.15pt !important;
+    line-height: 1.36 !important;
     color: #1e293b !important;
   }
 
@@ -2354,49 +2329,96 @@ a {
     color: #0284c7 !important;
   }
 
-  /* Badges Portfolio adoucis pour rester sobres à côté de la sidebar épurée */
-  body[data-print-layout="modern"] .print-modern-main .tag {
-    background: #f1f5f9 !important;
-    border: 0.5pt solid #dbe3ee !important;
-    color: #334155 !important;
-    font-size: 7pt !important;
-    padding: 0.9pt 4.8pt !important;
+  /* Page 2 : Portfolio pleine largeur (cartes sobres) + footer GitHub minimaliste */
+  body[data-print-layout="modern"] .print-modern-page--2 .section-head {
+    margin-bottom: 10pt !important;
+    padding-bottom: 4pt !important;
+    border-bottom: 1.2pt solid #cbd5e1 !important;
   }
 
-  body[data-print-layout="modern"] .print-modern-main .projects-grid {
-    gap: 10pt !important;
+  body[data-print-layout="modern"] .print-modern-page--2 .section-title {
+    font-size: 11pt !important;
+    letter-spacing: 0.08em !important;
+    color: #0f172a !important;
   }
 
-  body[data-print-layout="modern"] .print-modern-main .project-card {
+  body[data-print-layout="modern"] .print-modern-page--2 .projects-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 11pt !important;
+  }
+
+  body[data-print-layout="modern"] .print-modern-page--2 .project-card {
     background: #f8fafc !important;
-    border: 0.5pt solid #e2e8f0 !important;
+    border: 0.6pt solid #e2e8f0 !important;
+    border-left: 2.2pt solid #0284c7 !important;
     border-radius: 5.5pt !important;
-    padding: 8.5pt 10pt !important;
+    padding: 10pt 12pt !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  body[data-print-layout="modern"] .print-modern-main .project-card__promise {
-    font-size: 9.4pt !important;
+  body[data-print-layout="modern"] .print-modern-page--2 .project-card__promise {
+    font-size: 10pt !important;
     color: #0f172a !important;
   }
 
-  body[data-print-layout="modern"] .print-modern-main .project-card__name {
-    font-size: 8.1pt !important;
+  body[data-print-layout="modern"] .print-modern-page--2 .project-card__name {
+    font-size: 8.4pt !important;
     color: #0369a1 !important;
     font-weight: 600 !important;
   }
 
-  body[data-print-layout="modern"] .print-modern-main .project-details__full-summary {
-    font-size: 8.4pt !important;
-    line-height: 1.46 !important;
+  body[data-print-layout="modern"] .print-modern-page--2 .project-details__full-summary {
+    font-size: 8.8pt !important;
+    line-height: 1.48 !important;
     color: #334155 !important;
   }
 
-  body[data-print-layout="modern"] .print-modern-main .print-repo-url {
-    font-size: 7.5pt !important;
+  body[data-print-layout="modern"] .print-modern-page--2 .print-repo-url {
+    font-size: 7.8pt !important;
     color: #475569 !important;
     overflow-wrap: anywhere;
+  }
+
+  body[data-print-layout="modern"] .print-modern-page--2 .tag {
+    background: #f1f5f9 !important;
+    border: 0.5pt solid #dbe3ee !important;
+    color: #334155 !important;
+    font-size: 7.3pt !important;
+    padding: 1pt 5.5pt !important;
+  }
+
+  body[data-print-layout="modern"] .print-modern-page--2 .callout {
+    border-left: 1.5pt solid #cbd5e1 !important;
+    font-size: 8pt !important;
+    margin-top: 3pt !important;
+  }
+
+  /* Lien GitHub monochrome sobre en bas de la Page 2 */
+  body[data-print-layout="modern"] .print-sidebar-github {
+    display: flex !important;
+    justify-content: flex-end !important;
+    margin-top: auto !important;
+    padding-top: 9pt !important;
+    border-top: 0.6pt solid #e2e8f0 !important;
+  }
+
+  body[data-print-layout="modern"] .print-sidebar-github__link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6pt !important;
+    font-size: 8.6pt !important;
+    font-weight: 600 !important;
+    color: #0f172a !important;
+    text-decoration: none !important;
+  }
+
+  body[data-print-layout="modern"] .print-sidebar-github__icon {
+    width: 13pt !important;
+    height: 13pt !important;
+    flex-shrink: 0;
+    color: #334155 !important;
   }
 
   /* Filtres dynamiques du modal Export PDF */
