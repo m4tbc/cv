@@ -100,7 +100,8 @@ a {
   border: 0;
 }
 
-.print-only {
+.print-only,
+.print-sidebar-github {
   display: none;
 }
 
@@ -2425,31 +2426,39 @@ a {
     margin-top: 3pt !important;
   }
 
+  body[data-print-layout="ats"] .print-sidebar-github {
+    display: none !important;
+  }
+
   /* Lien GitHub cliquable vers le portfolio en bas à droite de la sidebar (Page 1) */
   body[data-print-layout="modern"] .print-sidebar-github {
     display: flex !important;
     justify-content: flex-end !important;
+    position: relative;
+    z-index: 5;
     width: 100% !important;
     margin-top: auto !important;
     padding-top: 8pt !important;
     border-top: 0.5pt solid #cbd5e1 !important;
   }
 
-  body[data-print-layout="modern"] .print-sidebar-github__link {
+  body[data-print-layout="modern"] .print-modern-sidebar a.print-sidebar-github__link {
     display: inline-flex !important;
     align-items: center !important;
     gap: 5pt !important;
     font-size: 7.9pt !important;
     font-weight: 600 !important;
     color: #0f4c81 !important;
-    text-decoration: none !important;
+    text-decoration: underline !important;
+    text-decoration-color: rgba(15, 76, 129, 0.45) !important;
+    text-underline-offset: 2pt !important;
   }
 
   body[data-print-layout="modern"] .print-sidebar-github__icon {
     width: 15pt !important;
     height: 15pt !important;
     flex-shrink: 0;
-    color: #0f172a !important;
+    color: #0f4c81 !important;
   }
 
   /* Filtres dynamiques du modal Export PDF */
