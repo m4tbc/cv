@@ -93,8 +93,8 @@ projects:
   - name: "llmanon"
     headline: "Outil local d'anonymisation de prompts LLM en mémoire vive"
     logo: "llmanon"
-    repo_url: "https://github.com/m4tbc/llmanon"
-    repo_status: "public"
+    site_url: "https://llmanon.github.io/"
+    site_label: "llmanon.github.io"
     stack: ["Python", "Tkinter", "Regex", "RAM-only"]
     summary: >
       Utilitaire local en mémoire vive (zéro écriture disque) pour masquer clés privées,
